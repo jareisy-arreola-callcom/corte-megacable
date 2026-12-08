@@ -647,17 +647,30 @@
   function pedirContrasena(mala) {
     let caja = document.getElementById('candado');
     if (!caja) {
-      document.body.insertAdjacentHTML('beforeend', '<div id="candado" style="position:fixed;inset:0;background:rgba(20,30,40,.55);display:flex;align-items:center;justify-content:center;z-index:9999">' +
-        '<form style="background:#fff;padding:24px 26px;border-radius:12px;min-width:300px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-family:inherit">' +
-        '<h3 style="margin:0 0 6px">🔒 Corte Megacable</h3><p style="margin:0 0 12px;color:#5e6870">Escribe tu usuario y contraseña.</p>' +
-        '<input type="text" id="candado-us" placeholder="Usuario" autocomplete="username" style="width:100%;padding:8px;font-size:16px;box-sizing:border-box;margin-bottom:8px" required>' +
-        '<input type="password" id="candado-pw" placeholder="Contraseña" autocomplete="current-password" style="width:100%;padding:8px;font-size:16px;box-sizing:border-box" required>' +
-        '<p id="candado-msg" style="color:#d7192d;margin:8px 0 0;min-height:1em"></p>' +
-        '<button type="submit" style="margin-top:10px;width:100%;padding:9px;background:#e0218a;color:#fff;border:0;border-radius:8px;font-weight:700;font-size:15px">Entrar</button></form></div>');
+      // Pantalla de entrada: tarjeta centrada sobre degradado azul marino -> azul (solo diseño)
+      document.head.insertAdjacentHTML('beforeend', '<style>' +
+        '#candado{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:linear-gradient(180deg,#ffffff 0%,#F2F3F4 60%,#e4e6e8 100%);font-family:inherit}' +
+        '#candado form{width:100%;max-width:380px;background:#fff;border-radius:18px;padding:34px 30px 28px;box-shadow:0 14px 40px rgba(26,26,26,.12);border-top:5px solid #2A9DAE;box-sizing:border-box}' +
+        '#candado h2{margin:0;font-size:28px;color:#1A1A1A;text-align:center;letter-spacing:.2px}' +
+        '#candado .sub{margin:4px 0 2px;text-align:center;color:#8C8E90;font-size:17px;font-weight:600}#candado .marca{margin:0 0 24px;text-align:center;color:#8C8E90;font-size:12px;letter-spacing:.3px}#candado .marca b{color:#2A9DAE}' +
+        '#candado label{display:block;font-size:14px;font-weight:600;color:#8C8E90;margin:0 0 6px}' +
+        '#candado input{width:100%;box-sizing:border-box;font-size:17px;padding:13px 14px;border:1.5px solid #c9d2dc;border-radius:10px;margin:0 0 16px;outline:none;background:#f8fafc}' +
+        '#candado input:focus{border-color:#2A9DAE;background:#fff;box-shadow:0 0 0 3px rgba(42,157,174,.2)}' +
+        '#candado-msg{min-height:1.2em;margin:-4px 0 10px;color:#d7192d;font-size:14px;font-weight:600;text-align:center}' +
+        '#candado button{width:100%;padding:14px;border:0;border-radius:10px;background:#2A9DAE;color:#fff;font-size:17px;font-weight:700;cursor:pointer}' +
+        '#candado button:hover{background:#238898}' +
+        '@media (max-width:420px){#candado form{padding:28px 20px 22px}#candado h2{font-size:24px}}' +
+        '</style>');
+      document.body.insertAdjacentHTML('beforeend', '<div id="candado"><form autocomplete="on">' +
+        '<h2>Corte por hora</h2><p class="sub">Megacable</p><p class="marca"><b>Callcom</b> · Contact Center &amp; BPO</p>' +
+        '<label for="candado-us">Usuario</label><input type="text" id="candado-us" autocomplete="username" autocapitalize="off" required>' +
+        '<label for="candado-pw">Contraseña</label><input type="password" id="candado-pw" autocomplete="current-password" required>' +
+        '<p id="candado-msg"></p>' +
+        '<button type="submit">Entrar</button></form></div>');
       caja = document.getElementById('candado');
       caja.querySelector('form').onsubmit = async (e) => {
         e.preventDefault();
-        $('candado-msg').textContent = 'Abriendo…';
+        $('candado-msg').style.color = '#5e6870'; $('candado-msg').textContent = 'Abriendo…';
         USUARIO = $('candado-us').value.trim();
         LLAVE = await llaveDe($('candado-pw').value);
         try { sessionStorage.setItem('corte_llave', LLAVE); sessionStorage.setItem('corte_usuario', USUARIO); } catch (x) {}
@@ -665,7 +678,7 @@
       };
     }
     caja.style.display = 'flex';
-    $('candado-msg').textContent = mala ? 'Usuario o contraseña incorrectos.' : '';
+    $('candado-msg').style.color = '#d7192d'; $('candado-msg').textContent = mala ? 'Usuario o contraseña incorrectos.' : '';
     $('candado-us').value = USUARIO; $('candado-pw').value = ''; (USUARIO ? $('candado-pw') : $('candado-us')).focus();
   }
   const ponerHash = () => { try { history.replaceState(null, '', '#' + (HASH.k ? 'k=' + HASH.k + '&' : '') + 't=' + state.tab); } catch (e) {} };
