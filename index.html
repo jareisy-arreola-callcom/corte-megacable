@@ -627,7 +627,10 @@
   // El link trae la llave y la pestaña:  #k=LLAVE&t=ventas
   const HASH = (() => { try { return Object.fromEntries(new URLSearchParams(location.hash.slice(1))); } catch (e) { return {}; } })();
   if (['intervalo', 'resumen', 'supervisor', 'ausentismo', 'ventas', 'pipelines', 'historico', 'conversaciones', 'proyeccion'].includes(HASH.t)) state.tab = HASH.t;
-  let LLAVE = HASH.k || (() => { try { return sessionStorage.getItem('corte_llave') || ''; } catch (e) { return ''; } })();
+  // Sesión: al entrar se recuerda 24 horas en ese navegador (no vuelve a pedir usuario y contraseña)
+  const SESION_HORAS = 24;
+  function sesion() { try { const s = JSON.parse(localStorage.getItem('corte_sesion') || 'null'); if (s && s.hasta > Date.now()) return s; localStorage.removeItem('corte_sesion'); } catch (e) {} return {}; }
+  let LLAVE = HASH.k || sesion().k || '';
   const EN_LINEA = /^https?:$/.test(location.protocol) && window.DATOS_CSV === undefined;   // página publicada (GitHub)
   if (EN_LINEA) document.head.insertAdjacentHTML('beforeend', "<style>.btn-l,.btn,[id^='dl-']{display:none!important}</style>");   // en internet sin descargas
   // Quien recibe el link (GitHub o la copia para compartir) solo ve Intervalo general y Ventas
@@ -674,7 +677,7 @@
         $('candado-msg').style.color = '#5e6870'; $('candado-msg').textContent = 'Abriendo…';
         USUARIO = $('candado-us').value.trim();
         LLAVE = await llaveDe($('candado-pw').value);
-        try { sessionStorage.setItem('corte_llave', LLAVE); sessionStorage.setItem('corte_usuario', USUARIO); } catch (x) {}
+        try { localStorage.setItem('corte_sesion', JSON.stringify({ u: USUARIO, k: LLAVE, hasta: Date.now() + SESION_HORAS * 3600e3 })); } catch (x) {}
         cargar();
       };
     }
@@ -689,7 +692,7 @@
   const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; a.forEach((x) => { o.set(x, i); i += x.length; }); return o; };
   const sha = async (b) => new Uint8Array(await crypto.subtle.digest('SHA-256', b));
   // Usuarios: acceso.json trae la llave de los datos envuelta con la llave de cada usuario (cambia en cada subida)
-  let USUARIO = (() => { try { return sessionStorage.getItem('corte_usuario') || ''; } catch (e) { return ''; } })();
+  let USUARIO = sesion().u || '';
   let KDATOS = '';
   async function abrirAcceso() {
     if (!USUARIO || !/^[0-9a-f]{64}$/i.test(LLAVE)) throw new Error('sin-llave');
@@ -702,7 +705,9 @@
     KDATOS = j.k;
     let v = document.getElementById('viendo');
     if (!v) { $('lede').insertAdjacentHTML('afterend', '<p class="small" id="viendo"></p>'); v = document.getElementById('viendo'); }
-    v.textContent = '👤 Viendo: ' + (j.n || USUARIO);
+    v.textContent = '👤 Viendo: ' + (j.n || USUARIO) + ' ';
+    v.insertAdjacentHTML('beforeend', '<button type="button" id="salir" style="margin-left:6px;padding:2px 10px;font-size:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:12px;cursor:pointer">Salir</button>');
+    $('salir').onclick = () => { try { localStorage.removeItem('corte_sesion'); } catch (x) {} LLAVE = ''; USUARIO = ''; KDATOS = ''; location.reload(); };
   }
   async function descifrar(b64, llave = KDATOS) {
     if (!/^[0-9a-f]{64}$/i.test(llave)) throw new Error('sin-llave');
@@ -720,7 +725,8 @@
   async function bajar(archivo) {
     const r = await fetch(archivo.replace(/\.csv$/, '.enc') + '?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
-    return descifrar(await r.text());
+    try { return await descifrar(await r.text()); }
+    catch (e) { throw new Error(e.message === 'llave-mala' ? 'actualizando' : e.message); }   // la página se está subiendo: datos y acceso de horas distintas
   }
   let RANK_DL = { lista: [], turno: 'Todos', sup: 'Todos' };
   let ASIS = [], VENTAS = [], ACUM = [], RECH = [], PIPES = [], CONV = [], REVISAR = [];
@@ -803,8 +809,14 @@
       if ($('candado')) $('candado').style.display = 'none';
       dibujar();
     } catch (e) {
+      if (e.message === 'actualizando') {          // en el minuto en que se sube el corte nuevo: reintenta solo
+        $('lede').textContent = 'Actualizando el corte… se abre sola en unos segundos.';
+        if ($('candado')) $('candado').style.display = 'none';
+        setTimeout(cargar, 20000);
+        return;
+      }
       if (/llave/.test(e.message)) {
-        try { sessionStorage.removeItem('corte_llave'); } catch (x) {}
+        try { localStorage.removeItem('corte_sesion'); } catch (x) {}
         $('lede').textContent = '🔒 Esta página es privada: escribe tu usuario y contraseña.';
         pedirContrasena(e.message === 'llave-mala');
         return;
