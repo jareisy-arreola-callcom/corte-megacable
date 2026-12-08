@@ -682,6 +682,7 @@
       };
     }
     caja.style.display = 'flex';
+    document.title = 'Callcom';   // portada: solo el nombre de la empresa
     $('candado-msg').style.color = '#d7192d'; $('candado-msg').textContent = mala ? 'Usuario o contraseña incorrectos.' : '';
     $('candado-us').value = USUARIO; $('candado-pw').value = ''; (USUARIO ? $('candado-pw') : $('candado-us')).focus();
   }
@@ -806,7 +807,7 @@
       const antes = CORTE;
       CORTE = DATA.length ? DATA[0].corte : '';
       if (antes && CORTE && antes !== CORTE) avisoNuevo(CORTE); FECHA = DATA.length ? DATA[0].fecha : '';
-      if ($('candado')) $('candado').style.display = 'none';
+      if ($('candado')) { $('candado').style.display = 'none'; document.title = C.titulo; }
       dibujar();
     } catch (e) {
       if (e.message === 'actualizando') {          // en el minuto en que se sube el corte nuevo: reintenta solo
