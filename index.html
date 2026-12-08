@@ -509,7 +509,7 @@
       <div class="scroll"><table id="ven-sups"></table></div>
     </div>
     <div class="card">
-      <div class="bar" style="justify-content:space-between"><h3 id="cap-tit" style="margin:0">Captura de ventas de hoy</h3><button class="btn-cap" id="cap-bajar" style="padding:6px 12px;border:1px solid #0295a4;background:#fff;color:#0295a4;border-radius:8px;font-weight:600;cursor:pointer">⬇ Descargar (Excel)</button></div>
+      <div class="bar" style="justify-content:space-between;padding-right:46px"><h3 id="cap-tit" style="margin:0">Captura de ventas de hoy</h3><button class="btn-cap" id="cap-bajar" style="padding:6px 12px;border:1px solid #0295a4;background:#fff;color:#0295a4;border-radius:8px;font-weight:600;cursor:pointer">⬇ Descargar (Excel)</button></div>
       <div class="scroll" style="max-height:520px"><table id="cap-tabla"></table></div>
     </div>
   </section>
@@ -1457,7 +1457,7 @@
   function dibujarCaptura() {
     if (!VENTAS.length) { $('cap-tabla').innerHTML = '<tr><td class="vacio">Todavía no hay ventas de hoy (ventas.csv).</td></tr>'; return; }
     const filas = capFilas();
-    $('cap-tit').textContent = `Captura de ventas de hoy · ${fechaLarga(VENTAS[0].fecha)} · corte ${horaCorte(VENTAS[0].corte)} · ${fInt(filas.length)} ventas`;
+    $('cap-tit').textContent = `Captura de ventas de hoy · ${fechaLarga(VENTAS[0].fecha)} · ${fInt(filas.length)} ventas`;
     $('cap-tabla').innerHTML = '<thead><tr>' + CAP_COLS.map(([, t]) => `<th class="l">${t}</th>`).join('') + '</tr></thead><tbody>' +
       filas.map((r) => '<tr>' + CAP_COLS.map(([k]) => `<td class="l">${esc(r[k] ?? '')}</td>`).join('') + '</tr>').join('') + '</tbody>';
   }
