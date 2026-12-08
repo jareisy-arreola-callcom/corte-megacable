@@ -1,0 +1,6 @@
+# Solo se sube la pagina y los datos CIFRADOS (.enc). Nada mas.
+*
+!.gitignore
+!index.html
+!config.js
+!*.enc
