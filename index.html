@@ -327,6 +327,8 @@
   tr.ahora td { background: var(--teal-claro); }
   #pr-tab th.grp { text-align: center; border-bottom: 1px solid rgba(255,255,255,.25); }
   #pr-tab td.sep, #pr-tab th.sep { border-left: 2px solid var(--line); }
+  /* sin leyendas: solo títulos (07/12) */
+  #aus-nota,#aus-det-nota,#pr-ldN-nota,#pr-nota,#pr-dia-nota{display:none!important}
 </style>
 </head>
 <body>
@@ -370,14 +372,12 @@
 
   <section class="page" data-page="intervalo">
     <div class="card wide">
-      <p class="note">FH = franja horaria. Leads: Bitrix + Neotel Inb (llamó al número) + Neotel Landing (click to call) + GHL (GHL pendiente). Conv = cobradas ÷ total de leads. Sph = cobradas ÷ horas (Social Selling: jornada del HC de quien se conectó en Bitrix · Google: T login de Neotel). Sla = % respondidos en 20 seg o menos. La última fila es el acumulado del día.</p>
       <h3 id="int-gen-tit">Resultado general</h3>
       <p id="int-gen-aviso" hidden style="background:#fff4e5;border:1px solid #f0a020;color:#8a4b00;padding:6px 10px;border-radius:6px;font-weight:600">Sla pendiente: no bajó Conversaciones de Bitrix</p>
       <div class="scroll"><table id="int-gen"></table></div>
     </div>
     <div class="card wide" style="margin-top:16px">
       <div class="bar" style="justify-content:space-between"><h3 id="int-ori-tit" style="margin:0">Orígenes de hoy</h3><button class="btn-l" id="dl-ori" title="La tabla de orígenes como la ves">⬇ Descargar (Excel)</button></div>
-      <p class="note">Cada origen de Bitrix y Neotel que llegó hoy. ✓ = está en el catálogo de la campaña (sus leads y ventas cuentan) · ✗ = no está: no cuenta hasta agregarlo (botón Agregar).</p>
       <p id="int-ori-msg" hidden style="background:#e8f6f7;border:1px solid #0295a4;color:#055;padding:6px 10px;border-radius:6px"></p>
       <div class="scroll"><table id="int-ori"></table></div>
     </div>
@@ -418,17 +418,14 @@
     <div class="tiles" id="tiles-sup"></div>
     <div class="grid">
       <div class="card wide">
-        <p class="note"># = lugar por resultados (más cobradas, luego más SPH); ▲ subió / ▼ bajó lugares contra la hora anterior. Conv. en verde con 7% o más, ámbar 3.5% a 6.9%, rojo menos de 3.5%; SPH contra el promedio general. SLA 20 s = % de chats de Bitrix y leads de Neotel respondidos en 20 seg o menos (verde 80% o más, ámbar 40% a 79%, rojo menos de 40%). Da clic en un supervisor para ver a su equipo.</p>
         <h3>🏆 Ranking de supervisores</h3>
         <div class="scroll"><table id="t-sups"></table></div>
       </div>
       <div class="card wide">
-        <p class="note">Leads de Bitrix con chat que ningún asesor ha respondido al corte (igual que la pestaña Conversaciones). Esperando = el cliente sigue esperando respuesta; cerradas = la conversación se cerró sin respuesta. Respeta el filtro de supervisor.</p>
         <h3 id="sinr-tit">💬 Leads sin respuesta por asesor</h3>
         <div class="scroll"><table id="t-sinr"></table></div>
       </div>
       <div class="card wide">
-        <p class="note">Solo asesores con asistencia, igual que en Ausentismo (más de 1 h conectados o "A" en tu hoja de descansos). Destacados: más cobradas, luego más SPH. Con oportunidad: menos cobradas, luego más horas sin vender. Respeta el filtro de supervisor y el de turno. El botón redondo descarga el ranking completo del turno elegido. Conv. = cobradas ÷ leads. Colores · Conv. contra la meta de 7%: <span class="sem sem-v">7% o más</span> <span class="sem sem-a">3.5% a 6.9%</span> <span class="sem sem-r">menos de 3.5%</span> · SPH contra el promedio del turno: <span class="sem sem-v">igual o arriba</span> <span class="sem sem-a">hasta la mitad</span> <span class="sem sem-r">abajo de la mitad o en 0</span> · SLA 20 s = % respondidos en 20 seg o menos (meta 80%).</p>
         <div class="bar"><div class="pill-dl"><span class="pill-lab">RANKING</span><div class="pill-seg" id="rank-turnos"><span class="pill-thumb" aria-hidden="true"></span><button type="button" data-rturno="Matutino" aria-pressed="false">MATUTINO <b class="pill-n" data-rn="Matutino">0</b></button><button type="button" data-rturno="Vespertino" aria-pressed="false">VESPERTINO <b class="pill-n" data-rn="Vespertino">0</b></button><button type="button" data-rturno="Todos" aria-pressed="true">TOTAL <b class="pill-n" data-rn="Todos">0</b></button></div><button type="button" class="pill-btn" id="dl-rank" title="Descargar el ranking completo del turno (Excel)" aria-label="Descargar ranking"><svg class="ic-dl" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg><svg class="ic-ok" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div>
         <div class="two rank2">
           <div><h3 id="top-tit">Top 10 destacados</h3><div class="scroll"><table id="t-top"></table></div></div>
@@ -436,7 +433,6 @@
         </div>
       </div>
       <div class="card wide">
-        <p class="note">Cobradas por hora de cada supervisor (en Todos) o de cada asesor (con un supervisor elegido). En rojo, las horas sin venta cobrada.</p>
         <div class="scroll" id="heat"></div>
       </div>
     </div>
@@ -452,7 +448,6 @@
     <p class="note" id="aus-nota"></p>
     <div class="two">
       <div class="card">
-        <p class="note">Faltas ÷ programados. Da clic en un supervisor para filtrar.</p>
         <h3>% de ausentismo por supervisor</h3>
         <div class="hbars" id="aus-bars"></div>
       </div>
@@ -462,7 +457,6 @@
       </div>
     </div>
     <div class="card">
-      <p class="note">Igual que tu hoja Ausentismo del Corte Ceros: Situación ACTIVO, Modulo OPERACIONES, Programado = 1. Asistencia = conexión de más de 1 h (o "A" en descansos); falta = programado sin asistencia.</p>
       <h3>Resumen por supervisor</h3>
       <div id="aus-sups"></div>
     </div>
@@ -482,12 +476,10 @@
       <div class="bar" id="dl-acum"><label class="bar-label" for="dl-acum-dia">Día</label><select id="dl-acum-dia" title="Día de cobro para la descarga"></select><button class="btn-l" id="dl-ven" title="Ventas cobradas del acumulado, con asesor y supervisor de cada una">⬇ Ventas acumuladas (Excel)</button></div>
     </div>
     <div class="card">
-      <p class="note">Todas las ventas cobradas del mes, sin importar el filtro de canal o supervisor. El supervisor es el del headcount actual.</p>
       <h3 id="ven-acum-tit">Acumulado del mes · ventas cobradas por fecha de cobro</h3>
       <div class="scroll" id="ven-acum"></div>
     </div>
     <div class="tiles" id="tiles-ven"></div>
-    <p class="note">Camino de las ventas brutas: de lo capturado hoy, cuánto pasó validación, se ingresó en backoffice y ya está cobrado.</p>
     <div class="two">
       <div class="card">
         <h3>Camino de las ventas brutas de hoy</h3>
@@ -513,25 +505,21 @@
       </div>
     </div>
     <div class="card">
-      <p class="note">Da clic en un supervisor para filtrar toda la sección.</p>
       <h3>Por supervisor</h3>
       <div class="scroll"><table id="ven-sups"></table></div>
     </div>
     <div class="card">
       <div class="bar" style="justify-content:space-between"><h3 id="cap-tit" style="margin:0">Captura de ventas de hoy</h3><button class="btn-cap" id="cap-bajar" style="padding:6px 12px;border:1px solid #0295a4;background:#fff;color:#0295a4;border-radius:8px;font-weight:600;cursor:pointer">⬇ Descargar (Excel)</button></div>
-      <p class="note">Cada venta capturada hoy (respeta el filtro de canal y supervisor). Sin datos de clientes.</p>
       <div class="scroll" style="max-height:520px"><table id="cap-tabla"></table></div>
     </div>
   </section>
 
   <section class="page" data-page="pipelines" hidden>
     <div class="card">
-      <p class="note">Pipeline de Bitrix donde se creó el lead; Google = leads de Neotel. Las ventas se ligan a su lead por ID o teléfono. "Lead de días anteriores": la venta es de un lead que se creó antes de hoy, por eso no viene en la descarga de Bitrix del día. Sin Afiliados.</p>
       <h3 id="pip-tit">Leads y ventas por pipeline</h3>
       <div class="scroll" id="pip-res"></div>
     </div>
     <div class="card">
-      <p class="note">Mismo cálculo, agrupado por el Origen del lead en Bitrix (Google = leads de Neotel).</p>
       <h3 id="ori-tit">Leads y ventas por origen</h3>
       <div class="scroll" id="ori-res"></div>
     </div>
@@ -544,12 +532,10 @@
     </div>
     <div class="tiles" id="tiles-hist"></div>
     <div class="card">
-      <p class="note">Ventas capturadas en el mes (por fecha de venta) que fueron rechazadas. Da clic en un motivo para ver solo ese motivo en la tabla.</p>
       <h3 id="hist-graf-tit">Motivos de rechazo del mes</h3>
       <div class="hbars" id="hist-motivos"></div>
     </div>
     <div class="card">
-      <p class="note">El supervisor es el del headcount actual.</p>
       <h3 id="hist-tab-tit">Motivos de rechazo por supervisor</h3>
       <div class="scroll" id="hist-matriz"></div>
     </div>
@@ -560,7 +546,6 @@
     </div>
     <div class="tiles" id="tiles-conv"></div>
     <div class="card">
-      <p class="note">Leads de tu campaña (Leads Meta de Bitrix) que tienen chat y ningún asesor ha respondido, al corte. Se ligan por el ID de la negociación y se asignan al asesor responsable de la negociación. "Esperando" = el cliente sigue esperando respuesta; "Cerrada sin respuesta" = el chat se cerró sin que el asesor contestara. Da clic en un supervisor para ver solo los suyos.</p>
       <h3 id="conv-sup-tit">Conversaciones sin responder por supervisor</h3>
       <div class="scroll"><table id="conv-sups"></table></div>
     </div>
@@ -664,22 +649,24 @@
     if (!caja) {
       document.body.insertAdjacentHTML('beforeend', '<div id="candado" style="position:fixed;inset:0;background:rgba(20,30,40,.55);display:flex;align-items:center;justify-content:center;z-index:9999">' +
         '<form style="background:#fff;padding:24px 26px;border-radius:12px;min-width:300px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-family:inherit">' +
-        '<h3 style="margin:0 0 6px">🔒 Corte Megacable</h3><p style="margin:0 0 12px;color:#5e6870">Escribe la contraseña para ver la página.</p>' +
-        '<input type="password" id="candado-pw" autocomplete="current-password" style="width:100%;padding:8px;font-size:16px;box-sizing:border-box" required>' +
+        '<h3 style="margin:0 0 6px">🔒 Corte Megacable</h3><p style="margin:0 0 12px;color:#5e6870">Escribe tu usuario y contraseña.</p>' +
+        '<input type="text" id="candado-us" placeholder="Usuario" autocomplete="username" style="width:100%;padding:8px;font-size:16px;box-sizing:border-box;margin-bottom:8px" required>' +
+        '<input type="password" id="candado-pw" placeholder="Contraseña" autocomplete="current-password" style="width:100%;padding:8px;font-size:16px;box-sizing:border-box" required>' +
         '<p id="candado-msg" style="color:#d7192d;margin:8px 0 0;min-height:1em"></p>' +
         '<button type="submit" style="margin-top:10px;width:100%;padding:9px;background:#e0218a;color:#fff;border:0;border-radius:8px;font-weight:700;font-size:15px">Entrar</button></form></div>');
       caja = document.getElementById('candado');
       caja.querySelector('form').onsubmit = async (e) => {
         e.preventDefault();
         $('candado-msg').textContent = 'Abriendo…';
+        USUARIO = $('candado-us').value.trim();
         LLAVE = await llaveDe($('candado-pw').value);
-        try { sessionStorage.setItem('corte_llave', LLAVE); } catch (x) {}
+        try { sessionStorage.setItem('corte_llave', LLAVE); sessionStorage.setItem('corte_usuario', USUARIO); } catch (x) {}
         cargar();
       };
     }
     caja.style.display = 'flex';
-    $('candado-msg').textContent = mala ? 'Contraseña incorrecta.' : '';
-    $('candado-pw').value = ''; $('candado-pw').focus();
+    $('candado-msg').textContent = mala ? 'Usuario o contraseña incorrectos.' : '';
+    $('candado-us').value = USUARIO; $('candado-pw').value = ''; (USUARIO ? $('candado-pw') : $('candado-us')).focus();
   }
   const ponerHash = () => { try { history.replaceState(null, '', '#' + (HASH.k ? 'k=' + HASH.k + '&' : '') + 't=' + state.tab); } catch (e) {} };
 
@@ -687,10 +674,26 @@
   const hex = (h) => new Uint8Array(h.match(/../g).map((x) => parseInt(x, 16)));
   const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; a.forEach((x) => { o.set(x, i); i += x.length; }); return o; };
   const sha = async (b) => new Uint8Array(await crypto.subtle.digest('SHA-256', b));
-  async function descifrar(b64) {
-    if (!/^[0-9a-f]{64}$/i.test(LLAVE)) throw new Error('sin-llave');
+  // Usuarios: acceso.json trae la llave de los datos envuelta con la llave de cada usuario (cambia en cada subida)
+  let USUARIO = (() => { try { return sessionStorage.getItem('corte_usuario') || ''; } catch (e) { return ''; } })();
+  let KDATOS = '';
+  async function abrirAcceso() {
+    if (!USUARIO || !/^[0-9a-f]{64}$/i.test(LLAVE)) throw new Error('sin-llave');
+    const r = await fetch('acceso.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const a = await r.json();
+    const id = [...(await sha(new TextEncoder().encode('corte-megacable|' + USUARIO.trim().toLowerCase())))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    if (!a[id]) throw new Error('llave-mala');
+    const j = JSON.parse(await descifrar(a[id], LLAVE));
+    KDATOS = j.k;
+    let v = document.getElementById('viendo');
+    if (!v) { $('lede').insertAdjacentHTML('afterend', '<p class="small" id="viendo"></p>'); v = document.getElementById('viendo'); }
+    v.textContent = '👤 Viendo: ' + (j.n || USUARIO);
+  }
+  async function descifrar(b64, llave = KDATOS) {
+    if (!/^[0-9a-f]{64}$/i.test(llave)) throw new Error('sin-llave');
     const raw = Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0));
-    const k = hex(LLAVE), te = new TextEncoder();
+    const k = hex(llave), te = new TextEncoder();
     const kenc = await sha(cat(k, te.encode('enc'))), kmac = await sha(cat(k, te.encode('mac')));
     const nonce = raw.slice(0, 16), tag = raw.slice(16, 48), ct = raw.slice(48);
     const mk = await crypto.subtle.importKey('raw', kmac, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
@@ -773,6 +776,7 @@
     try {
       let texto = window.DATOS_CSV;   // copia local (ver_pagina.html) trae los datos adentro
       if (texto == null) {
+        await abrirAcceso();          // la llave de los datos cambia cada hora: se vuelve a abrir en cada carga
         texto = await bajar(C.datos);
       }
       DATA = parseCSV(texto);
@@ -787,7 +791,7 @@
     } catch (e) {
       if (/llave/.test(e.message)) {
         try { sessionStorage.removeItem('corte_llave'); } catch (x) {}
-        $('lede').textContent = '🔒 Esta página es privada: escribe la contraseña.';
+        $('lede').textContent = '🔒 Esta página es privada: escribe tu usuario y contraseña.';
         pedirContrasena(e.message === 'llave-mala');
         return;
       }
