@@ -508,7 +508,7 @@
       <h3>Por supervisor</h3>
       <div class="scroll"><table id="ven-sups"></table></div>
     </div>
-    <div class="card">
+    <div class="card" id="cap-card">
       <div class="bar" style="justify-content:space-between;padding-right:46px"><h3 id="cap-tit" style="margin:0">Captura de ventas de hoy</h3><button class="btn-cap" id="cap-bajar" style="padding:6px 12px;border:1px solid #0295a4;background:#fff;color:#0295a4;border-radius:8px;font-weight:600;cursor:pointer">⬇ Descargar (Excel)</button></div>
       <div class="scroll" style="max-height:520px"><table id="cap-tabla"></table></div>
     </div>
@@ -638,7 +638,7 @@
   const PESTANAS_PUBLICAS = ['intervalo', 'ventas'];
   if (PUBLICO) {
     document.head.insertAdjacentHTML('beforeend', '<style>' + ['resumen', 'supervisor', 'ausentismo', 'pipelines', 'historico', 'conversaciones', 'proyeccion']
-      .map((t) => `.tab[data-tab="${t}"],[data-page="${t}"]`).join(',') + '{display:none!important}</style>');
+      .map((t) => `.tab[data-tab="${t}"],[data-page="${t}"]`).join(',') + '{display:none!important}#cap-card{display:none!important}</style>');   // en línea tampoco va la captura de ventas
     if (!PESTANAS_PUBLICAS.includes(state.tab)) state.tab = 'intervalo';
   }
   // Contraseña -> llave (igual que robot\cifrado.py: PBKDF2-SHA256, sal "corte-megacable", 150,000 vueltas)
@@ -788,7 +788,7 @@
   const deCamp = (c) => c === 'Todas' ? DATA : DATA.filter((r) => r.canal === c);
   const frPresentes = () => FR.filter((f) => DATA.some((r) => fr(r.hora) === f));
   const slaPend = () => DATA.length > 0 && DATA[0].sla_bitrix !== undefined && String(DATA[0].sla_bitrix).trim() !== '1';   // sin Conversaciones de hoy
-  const fhLab = (f) => f === 'Antes 9' || f === '21-23' ? f : String(f).padStart(2, '0') + '-' + String(+f + 1).padStart(2, '0');   // franja horaria: 9 -> 09-10
+  const fhLab = (f) => f === 'Antes 9' ? f : f === '21-23' ? '21' : String(+f);   // solo la hora de inicio: 9, 10, 11...
   const NO_SUP = ['Christian Omar Murillo Ipiña'];   // no son supervisores: no salen en Resultados por supervisor
   const supervisores = () => [...new Set(DATA.map((r) => r.supervisor))].filter((s) => s && !/^Sin /.test(s) && !NO_SUP.includes(s)).sort();
 
@@ -908,7 +908,7 @@
     const hayGhl = sumar(DATA).leads_ghl > 0;   // GHL pendiente: mientras no traiga datos sale "—"
     $('int-gen-aviso').hidden = !slaPend();
     const filaG = (lab, t, cls = '') => `<tr class="${cls}"><td>${esc(lab)}</td><td>${fInt(t.leads_bitrix)}</td><td>${fInt(t.leads_call)}</td><td>${fInt(t.leads_c2c)}</td><td>${hayGhl ? fInt(t.leads_ghl) : '—'}</td><td>${fInt(t.ventas_cobradas)}</td><td title="${fInt(t.ventas_cobradas)} cobradas ÷ ${fInt(t.leads)} leads">${fPct(t.conversion)}</td><td title="${fH(t.horas)} h">${fSph(t.sph)}</td>${slaPend() ? '<td class="muted" title="No bajó Conversaciones de Bitrix de hoy">Sin dato</td>' : `<td title="${t.resp_n ? fInt(t.resp_ok) + ' de ' + fInt(t.resp_n) + ' respondidos en 20 seg o menos' : 'sin datos'}">${t.resp_n ? fPct(t.sla) : '—'}</td>`}</tr>`;
-    $('int-gen').innerHTML = '<thead><tr><th>FH</th><th>Bitrix</th><th title="Llamó directo al número (Neotel, Landing = TELEFONO)">Neotel Inb</th><th title="Dejó su número en la landing (Neotel, click to call)">Neotel Landing</th><th>GHL</th><th>Cobradas</th><th>Conv</th><th>Sph</th><th>Sla</th></tr></thead><tbody>' +
+    $('int-gen').innerHTML = '<thead><tr><th>Hora</th><th>Bitrix</th><th title="Llamó directo al número (Neotel, Landing = TELEFONO)">Neotel Inb</th><th title="Dejó su número en la landing (Neotel, click to call)">Neotel Landing</th><th>GHL</th><th>Cobradas</th><th>Conv</th><th>Sph</th><th>Sla</th></tr></thead><tbody>' +
       frPresentes().map((f) => filaG(fhLab(f), sumar(DATA.filter((r) => fr(r.hora) === f)))).join('') + filaG('Total', sumar(DATA), 'tot') + '</tbody>';
     dibujarPipes();
     dibujarOrigenes();
@@ -1668,7 +1668,7 @@
     const porHora = (rows) => [['Hora', ...ENC], ...frPresentes().map((f) => [f, ...filaRes(sumar(rows.filter((r) => fr(r.hora) === f)))]), ['TOTAL', ...filaRes(sumar(rows))]];
     const ghlX = sumar(DATA).leads_ghl > 0;
     const filaFH = (lab, t) => [lab, t.leads_bitrix, t.leads_call, t.leads_c2c, ghlX ? t.leads_ghl : '', t.ventas_cobradas, r1(t.conversion), r1(t.sph), slaPend() ? 'Sin dato' : t.resp_n ? r1(t.sla) : ''];
-    const fh = [['FH', 'Bitrix', 'Neotel Inb', 'Neotel Landing', 'GHL', 'Cobradas', 'Conv', 'Sph', 'Sla'], ...frPresentes().map((f) => filaFH(fhLab(f), sumar(DATA.filter((r) => fr(r.hora) === f)))), filaFH('Total', sumar(DATA))];
+    const fh = [['Hora', 'Bitrix', 'Neotel Inb', 'Neotel Landing', 'GHL', 'Cobradas', 'Conv', 'Sph', 'Sla'], ...frPresentes().map((f) => filaFH(fhLab(f), sumar(DATA.filter((r) => fr(r.hora) === f)))), filaFH('Total', sumar(DATA))];
     XLSX.utils.book_append_sheet(wb, hoja(fh, [6, 8]), 'Total por hora');
     C.campanas.forEach((c) => XLSX.utils.book_append_sheet(wb, hoja(porHora(deCamp(c.nombre)), [6]), c.titulo.slice(0, 31)));
     XLSX.writeFile(wb, nombreArchivo('Resultados por campana'));
