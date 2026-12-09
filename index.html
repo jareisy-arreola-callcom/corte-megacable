@@ -377,6 +377,10 @@
       <div class="scroll"><table id="int-gen"></table></div>
     </div>
     <div class="card wide" style="margin-top:16px">
+      <h3 id="int-ghl-tit">GHL</h3>
+      <div class="scroll"><table id="int-ghl"></table></div>
+    </div>
+    <div class="card wide" style="margin-top:16px">
       <div class="bar" style="justify-content:space-between"><h3 id="int-ori-tit" style="margin:0">Orígenes de hoy</h3><button class="btn-l" id="dl-ori" title="La tabla de orígenes como la ves">⬇ Descargar (Excel)</button></div>
       <p id="int-ori-msg" hidden style="background:#e8f6f7;border:1px solid #0295a4;color:#055;padding:6px 10px;border-radius:6px"></p>
       <div class="scroll"><table id="int-ori"></table></div>
@@ -760,7 +764,7 @@
     catch (e) { throw new Error(e.message === 'llave-mala' ? 'actualizando' : e.message); }   // la página se está subiendo: datos y acceso de horas distintas
   }
   let RANK_DL = { lista: [], turno: 'Todos', sup: 'Todos' };
-  let ASIS = [], VENTAS = [], ACUM = [], RECH = [], PIPES = [], CONV = [], REVISAR = [];
+  let ASIS = [], VENTAS = [], ACUM = [], RECH = [], PIPES = [], CONV = [], REVISAR = [], GHL = [];
   const AN = ['programado', 'asistencia', 'falta', 'descanso', 'por_entrar', 'conexion_h'];
   const VN = ['bruta', 'cobrada', 'Netflix', 'Disney', 'Amazon', 'HBO-MAX'];
   const HORAS_FALTA = 5.5;           // tu hoja Drive: agentes faltantes × 5.5 h
@@ -833,7 +837,8 @@
       DATA = parseCSV(texto);
       HAY_TIPO = /(^|,)leads_c2c(,|$)/m.test(texto.split('\n')[0] || '');
       [ASIS, VENTAS, ACUM, RECH, PIPES, CONV] = await Promise.all([leerExtra('ASIS_CSV', 'asistencia.csv', AN), leerExtra('VENTAS_CSV', 'ventas.csv', VN), leerExtra('ACUM_CSV', 'acumulado.csv', ['cobradas']), leerExtra('RECH_CSV', 'rechazos.csv', ['rech_validacion', 'rech_backoffice']), leerExtra('PIPE_CSV', 'pipelines.csv', ['leads', 'ventas_brutas', 'ventas_cobradas']), leerExtra('CONV_CSV', 'conversaciones.csv', ['chats', 'espera_min'])]);
-      REVISAR = await leerExtra('REVISAR_CSV', 'por_revisar.csv', ['leads']);   // orígenes/pipelines de hoy que no están en el catálogo
+      REVISAR = await leerExtra('REVISAR_CSV', 'por_revisar.csv', ['leads']);
+      GHL = await leerExtra('GHL_CSV', 'ghl.csv', ['sin_asignar', 'leads']);   // GoHighLevel: solo conteos por hora y canal   // orígenes/pipelines de hoy que no están en el catálogo
       const antes = CORTE;
       CORTE = DATA.length ? DATA[0].corte : '';
       if (antes && CORTE && antes !== CORTE) avisoNuevo(CORTE); FECHA = DATA.length ? DATA[0].fecha : '';
@@ -910,6 +915,7 @@
     const filaG = (lab, t, cls = '') => `<tr class="${cls}"><td>${esc(lab)}</td><td>${fInt(t.leads_bitrix)}</td><td>${fInt(t.leads_call)}</td><td>${fInt(t.leads_c2c)}</td><td>${hayGhl ? fInt(t.leads_ghl) : '—'}</td><td>${fInt(t.ventas_cobradas)}</td><td title="${fInt(t.ventas_cobradas)} cobradas ÷ ${fInt(t.leads)} leads">${fPct(t.conversion)}</td><td title="${fH(t.horas)} h">${fSph(t.sph)}</td>${slaPend() ? '<td class="muted" title="No bajó Conversaciones de Bitrix de hoy">Sin dato</td>' : `<td title="${t.resp_n ? fInt(t.resp_ok) + ' de ' + fInt(t.resp_n) + ' respondidos en 20 seg o menos' : 'sin datos'}">${t.resp_n ? fPct(t.sla) : '—'}</td>`}</tr>`;
     $('int-gen').innerHTML = '<thead><tr><th>Hora</th><th>Bitrix</th><th title="Llamó directo al número (Neotel, Landing = TELEFONO)">Neotel Inb</th><th title="Dejó su número en la landing (Neotel, click to call)">Neotel Landing</th><th>GHL</th><th>Cobradas</th><th>Conv</th><th>Sph</th><th>Sla</th></tr></thead><tbody>' +
       frPresentes().map((f) => filaG(fhLab(f), sumar(DATA.filter((r) => fr(r.hora) === f)))).join('') + filaG('Total', sumar(DATA), 'tot') + '</tbody>';
+    dibujarGhl();
     dibujarPipes();
     dibujarOrigenes();
     const canales = [...new Set(DATA.map((r) => r.canal))].sort((a, b) => sumar(deCamp(b)).leads - sumar(deCamp(a)).leads);
@@ -1485,6 +1491,18 @@
       if (!m.has(o)) m.set(o, { origen: o, nombre: r.nombre, fuente: 'Bitrix', leads: r.leads, brutas: 0, cobradas: 0, cat: false, tipo: r.tipo });
     });
     return [...m.values()].sort((a, b) => (ESPECIALES.includes(a.origen) - ESPECIALES.includes(b.origen)) || b.leads - a.leads || b.cobradas - a.cobradas);
+  }
+  // ---------- GHL (GoHighLevel, Mega Landing): tablita aparte por franja horaria ----------
+  const GHL_COLS = ['Publicidad Google', 'WhatsApp directo', 'Landing directo', 'Otro'];
+  function dibujarGhl() {
+    $('int-ghl-tit').textContent = `GHL · ${fechaLarga(FECHA)} · corte ${horaCorte(CORTE)}`;
+    const G = GHL.filter((r) => r.fecha === FECHA);
+    if (!G.length) { $('int-ghl').innerHTML = '<tr><td class="vacio">Sin dato</td></tr>'; return; }
+    const suma = (rs) => ({ n: rs.reduce((a, r) => a + r.leads, 0), sin: rs.reduce((a, r) => a + r.sin_asignar, 0),
+      c: GHL_COLS.map((c) => rs.filter((r) => r.canal_lead === c).reduce((a, r) => a + r.leads, 0)) });
+    const fila = (lab, x, cls = '') => `<tr class="${cls}"><td>${esc(lab)}</td><td>${fInt(x.n)}</td>` + x.c.map((v) => `<td class="${v ? '' : 'muted'}">${fInt(v)}</td>`).join('') + `<td class="${x.sin ? '' : 'muted'}">${fInt(x.sin)}</td></tr>`;
+    $('int-ghl').innerHTML = '<thead><tr><th>Hora</th><th>Leads GHL</th>' + GHL_COLS.map((c) => `<th>${c}</th>`).join('') + '<th>Sin asignar</th></tr></thead><tbody>' +
+      FR.filter((f) => G.some((r) => fr(r.hora) === f)).map((f) => fila(fhLab(f), suma(G.filter((r) => fr(r.hora) === f)))).join('') + fila('Total', suma(G), 'tot') + '</tbody>';
   }
   function dibujarOrigenes() {
     $('int-ori-tit').textContent = `Orígenes de hoy · ${fechaLarga(FECHA)} · corte ${horaCorte(CORTE)}`;
