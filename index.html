@@ -399,8 +399,8 @@
         <div class="dk s2"><div class="kpi" id="k-asis"></div></div>
         <div class="card s8"><h3>Leads por hora</h3><button class="ir" data-ir="intervalo">Ver detalle →</button><div id="d-leads"></div></div>
         <div class="card s4"><h3>Camino de las ventas de hoy <span style="font-weight:400;opacity:.6;font-size:11px">· incluye Afiliados</span></h3><button class="ir" data-ir="ventas">Ver →</button><div id="d-emb"></div></div>
-        <div class="card s8"><h3>Ventas brutas y cobradas por hora</h3><button class="ir" data-ir="intervalo">Ver detalle →</button>
-          <div class="dleg"><span><i style="background:var(--c-bru)"></i>Brutas</span><span><i style="background:var(--c-cob)"></i>Cobradas</span></div><div id="d-ven"></div></div>
+        <div class="card s8"><h3>Logros y cobradas por hora</h3><button class="ir" data-ir="intervalo">Ver detalle →</button>
+          <div class="dleg"><span><i style="background:var(--c-bru)"></i>Logros</span><span><i style="background:var(--c-cob)"></i>Cobradas</span></div><div id="d-ven"></div></div>
         <div class="card s4"><h3>Ranking de supervisores · cobradas</h3><button class="ir" data-ir="supervisor">Ver →</button><div id="d-sup"></div></div>
         <div class="card s4"><h3>Asistencia por turno</h3><button class="ir" data-ir="ausentismo">Ver →</button><div id="d-asis"></div></div>
         <div class="card s4"><h3>Paquetes cobrados <span style="font-weight:400;opacity:.6;font-size:11px">· incluye Afiliados</span></h3><button class="ir" data-ir="ventas">Ver →</button><div id="d-paq"></div></div>
@@ -486,7 +486,7 @@
     <div class="tiles" id="tiles-ven"></div>
     <div class="two">
       <div class="card">
-        <h3>Camino de las ventas brutas de hoy</h3>
+        <h3>Camino de los logros de hoy</h3>
         <div class="embudo" id="ven-embudo"></div>
       </div>
       <div class="card">
@@ -589,7 +589,7 @@
         <div class="leyenda"><span><i style="background:#0295A4"></i>Real</span><span><i style="background:repeating-linear-gradient(135deg,#0295A4 0 2px,#BFE6EA 2px 5px)"></i>Proyectado</span></div>
         <div class="graf" id="pr-g3"></div></div>
       <div class="card"><h3>Ventas acumuladas en el día</h3>
-        <div class="leyenda"><span><i class="ln" style="background:#E0218A"></i>Brutas</span><span><i class="ln" style="background:#1E7FB8"></i>Cobradas</span><span><i class="dash" style="border-color:#5E6870"></i>Proyección</span></div>
+        <div class="leyenda"><span><i class="ln" style="background:#E0218A"></i>Logros</span><span><i class="ln" style="background:#1E7FB8"></i>Cobradas</span><span><i class="dash" style="border-color:#5E6870"></i>Proyección</span></div>
         <div class="graf" id="pr-g4"></div></div>
     </div>
     <div class="card wide">
@@ -862,7 +862,7 @@
   }
 
   // ---------- Tablas ----------
-  const COLS = [['leads', 'Leads', fInt], ['ventas_brutas', 'Brutas', fInt], ['ventas_cobradas', 'Cobradas', fInt], ['conversion', 'Conv.', fPct], ['sph', 'SPH', fSph]];
+  const COLS = [['leads', 'Leads', fInt], ['ventas_brutas', 'Logros', fInt], ['ventas_cobradas', 'Cobradas', fInt], ['conversion', 'Conv.', fPct], ['sph', 'SPH', fSph]];
   function tablaHoras(rows, conTipo = false) {
     const cols = conTipo ? [COLS[0], ['leads_c2c', '↳ C2C', fInt, 'sub-g'], ['leads_call', '↳ Call', fInt, 'sub-g'], ...COLS.slice(1)] : COLS;
     let h = '<thead><tr><th>Hora</th>' + cols.map((c) => `<th class="${c[3] || ''}">${c[1]}</th>`).join('') + '</tr></thead><tbody>';
@@ -874,8 +874,8 @@
   function tiles(t) {
     const tile = (lab, val, sub) => `<div class="tile"><span class="tile-label">${lab}</span><span class="num">${val}</span><span class="sub">${sub}</span></div>`;
     return tile('Leads atendidos', fInt(t.leads), `Bitrix ${fInt(t.leads_bitrix)} · Neotel ${fInt(t.leads_neotel)}${tipoG(t)}`) +
-      tile('Ventas brutas', fInt(t.ventas_brutas), 'capturadas hoy') +
-      tile('Ventas cobradas', fInt(t.ventas_cobradas), fPct(t.pct_cobrado) + ' de las brutas') +
+      tile('Logros', fInt(t.ventas_brutas), 'capturadas hoy') +
+      tile('Ventas cobradas', fInt(t.ventas_cobradas), fPct(t.pct_cobrado) + ' de los logros') +
       tile('Conversión', fPct(t.conversion), 'cobradas ÷ leads') +
       tile('SPH', fSph(t.sph), `cobradas ÷ ${fH(t.horas)} h al corte`);
   }
@@ -903,7 +903,7 @@
     const fTxt = isNaN(fd) ? FECHA : fd.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     $('cb-fecha').textContent = fTxt.charAt(0).toUpperCase() + fTxt.slice(1);
     $('cb-hora').textContent = hc ? hc + ' hrs' : '—';
-    $('lede').innerHTML = `Corte del <b>${esc(FECHA)}</b> a las <b>${esc(hc)}</b>: <b>${fInt(tot.leads)}</b> leads · <b>${fInt(tot.ventas_cobradas)}</b> cobradas de <b>${fInt(tot.ventas_brutas)}</b> brutas · Conversión <b>${fPct(tot.conversion)}</b> · SPH <b>${fSph(tot.sph)}</b>`;
+    $('lede').innerHTML = `Corte del <b>${esc(FECHA)}</b> a las <b>${esc(hc)}</b>: <b>${fInt(tot.leads)}</b> leads · <b>${fInt(tot.ventas_cobradas)}</b> cobradas de <b>${fInt(tot.ventas_brutas)}</b> logros · Conversión <b>${fPct(tot.conversion)}</b> · SPH <b>${fSph(tot.sph)}</b>`;
 
     document.querySelectorAll('[data-page]').forEach((s) => { s.hidden = s.dataset.page !== state.tab; });
     document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)));
@@ -912,8 +912,8 @@
     $('int-gen-tit').textContent = `Resultado general · ${fechaLarga(FECHA)} · corte ${horaCorte(CORTE)}`;
     const hayGhl = sumar(DATA).leads_ghl > 0;   // GHL pendiente: mientras no traiga datos sale "—"
     $('int-gen-aviso').hidden = !slaPend();
-    const filaG = (lab, t, cls = '') => `<tr class="${cls}"><td>${esc(lab)}</td><td>${fInt(t.leads_bitrix)}</td><td>${fInt(t.leads_call)}</td><td>${fInt(t.leads_c2c)}</td><td>${hayGhl ? fInt(t.leads_ghl) : '—'}</td><td>${fInt(t.ventas_cobradas)}</td><td title="${fInt(t.ventas_cobradas)} cobradas ÷ ${fInt(t.leads)} leads">${fPct(t.conversion)}</td><td title="${fH(t.horas)} h">${fSph(t.sph)}</td>${slaPend() ? '<td class="muted" title="No bajó Conversaciones de Bitrix de hoy">Sin dato</td>' : `<td title="${t.resp_n ? fInt(t.resp_ok) + ' de ' + fInt(t.resp_n) + ' respondidos en 20 seg o menos' : 'sin datos'}">${t.resp_n ? fPct(t.sla) : '—'}</td>`}</tr>`;
-    $('int-gen').innerHTML = '<thead><tr><th>Hora</th><th>Bitrix</th><th title="Llamó directo al número (Neotel, Landing = TELEFONO)">Neotel Inb</th><th title="Dejó su número en la landing (Neotel, click to call)">Neotel Landing</th><th>GHL</th><th>Cobradas</th><th>Conv</th><th>Sph</th><th>Sla</th></tr></thead><tbody>' +
+    const filaG = (lab, t, cls = '') => `<tr class="${cls}"><td>${esc(lab)}</td><td>${fInt(t.leads_bitrix)}</td><td>${fInt(t.leads_call)}</td><td>${fInt(t.leads_c2c)}</td><td>${hayGhl ? fInt(t.leads_ghl) : '—'}</td><td>${fInt(t.ventas_brutas)}</td><td>${fInt(t.ventas_cobradas)}</td><td title="${fInt(t.ventas_brutas)} logros ÷ ${fInt(t.leads)} leads">${fPct(t.ventas_brutas / t.leads)}</td><td title="${fInt(t.ventas_cobradas)} cobradas ÷ ${fInt(t.leads)} leads">${fPct(t.conversion)}</td><td title="${fH(t.horas)} h">${fSph(t.sph)}</td>${slaPend() ? '<td class="muted" title="No bajó Conversaciones de Bitrix de hoy">Sin dato</td>' : `<td title="${t.resp_n ? fInt(t.resp_ok) + ' de ' + fInt(t.resp_n) + ' respondidos en 20 seg o menos' : 'sin datos'}">${t.resp_n ? fPct(t.sla) : '—'}</td>`}</tr>`;
+    $('int-gen').innerHTML = '<thead><tr><th>Hora</th><th>Bitrix</th><th title="Llamó directo al número (Neotel, Landing = TELEFONO)">Neotel Inb</th><th title="Dejó su número en la landing (Neotel, click to call)">Neotel Landing</th><th>GHL</th><th title="Ventas capturadas hoy (antes: brutas)">Logros</th><th>Cobradas</th><th title="Logros ÷ leads">Conv logro</th><th title="Cobradas ÷ leads">Conv</th><th>Sph</th><th>Sla</th></tr></thead><tbody>' +
       frPresentes().map((f) => filaG(fhLab(f), sumar(DATA.filter((r) => fr(r.hora) === f)))).join('') + filaG('Total', sumar(DATA), 'tot') + '</tbody>';
     dibujarGhl();
     dibujarPipes();
@@ -935,7 +935,7 @@
     // Resumen
     $('chips').querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === state.camp)));
     $('tiles-res').innerHTML = tiles(sumar(deCamp(state.camp)));
-    let tc = '<thead><tr><th>Campaña</th><th>Leads</th><th>Brutas</th><th>Cobradas</th><th>Conv.</th><th>Horas</th><th>SPH</th></tr></thead><tbody>';
+    let tc = '<thead><tr><th>Campaña</th><th>Leads</th><th>Logros</th><th>Cobradas</th><th>Conv.</th><th>Horas</th><th>SPH</th></tr></thead><tbody>';
     const fc = (lab, t, cls) => `<tr class="${cls}"><td>${esc(lab)}</td><td>${fInt(t.leads)}</td><td>${fInt(t.ventas_brutas)}</td><td>${fInt(t.ventas_cobradas)}</td><td>${fPct(t.conversion)}</td><td>${fH(t.horas)}</td><td>${fSph(t.sph)}</td></tr>`;
     canales.forEach((c) => { tc += fc(titulo(c), sumar(deCamp(c)), ''); });
     $('t-camp').innerHTML = tc + fc('Total', tot, 'tot') + '</tbody>';
@@ -967,7 +967,7 @@
     supRows.forEach((t) => { t.sinresp = CONV.filter((c) => c.supervisor === t.supervisor).length; });
     supRows.forEach((t) => { t.lugar = lugAhora[t.supervisor]; t.mov = hayAntes ? lugAntes[t.supervisor] - t.lugar : 0; });
     const flecha = (m) => m > 0 ? `<span class="mov sube" title="Subió ${m} lugar(es) vs la hora anterior">▲${m}</span>` : m < 0 ? `<span class="mov baja" title="Bajó ${-m} lugar(es) vs la hora anterior">▼${-m}</span>` : '<span class="mov igual" title="Mismo lugar que la hora anterior">=</span>';
-    const SC = [['lugar', '#'], ['supervisor', 'Supervisor', null, 'l'], ['leads', 'Leads'], ['ventas_brutas', 'Brutas'], ['ventas_cobradas', 'Cobradas'], ['conversion', 'Conv.'], ['horas', 'Horas'], ['sph', 'SPH'], ['sla', 'SLA 20 s'], ['sinresp', 'Sin resp.']];
+    const SC = [['lugar', '#'], ['supervisor', 'Supervisor', null, 'l'], ['leads', 'Leads'], ['ventas_brutas', 'Logros'], ['ventas_cobradas', 'Cobradas'], ['conversion', 'Conv.'], ['horas', 'Horas'], ['sph', 'SPH'], ['sla', 'SLA 20 s'], ['sinresp', 'Sin resp.']];
     $('t-sups').innerHTML = encab(SC, state.sortSup, 'sup') + '<tbody>' + ordenar(supRows, state.sortSup).map((t) =>
       `<tr data-sup="${esc(t.supervisor)}" style="cursor:pointer${t.supervisor === state.sup ? ';font-weight:600' : ''}"><td class="lug"><span class="rank ${t.lugar <= 3 ? 'top' : ''}">${t.lugar}</span>${flecha(t.mov)}</td><td class="l">${esc(t.supervisor)}</td><td>${fInt(t.leads)}</td><td>${fInt(t.ventas_brutas)}</td><td>${fInt(t.ventas_cobradas)}</td><td>${semaf(t.conversion, META_CONV, fPct(t.conversion))}</td><td>${fH(t.horas)}</td><td>${semaf(t.sph, tot.sph, fSph(t.sph))}</td><td>${semSla(t)}</td><td>${pillSin(t.sinresp)}</td></tr>`).join('') +
       (() => { const r = sumar(DATA.filter((x) => !sups.includes(x.supervisor))); return r.leads || r.ventas_brutas || r.ventas_cobradas ? `<tr class="muted" title="Leads de Smart (Grupo A / Nesting) que en Bitrix siguen con el Bot u otro responsable que no es asesor del HC"><td></td><td class="l">Smart sin asignar (Bot)</td><td>${fInt(r.leads)}</td><td>${fInt(r.ventas_brutas)}</td><td>${fInt(r.ventas_cobradas)}</td><td>—</td><td>${fH(r.horas)}</td><td>—</td><td>—</td><td>${pillSin(CONV.filter((c) => !sups.includes(c.supervisor)).length)}</td></tr>` : ''; })() +
@@ -995,7 +995,7 @@
     $('low-tit').textContent = `🎯 Top 10 con oportunidad de mejora · ${cuandoR}`;
     // semáforo contra el promedio del grupo elegido: verde ≥ promedio, ámbar ≥ la mitad, rojo debajo
     const gR = sumar(conCx.flatMap((a) => sr.filter((r) => r.asesor === a.asesor)));
-    const tablaR = (lista) => '<thead><tr><th>#</th><th class="l">Asesor</th><th class="l">Sup.</th><th>Leads</th><th>Brutas</th><th>Cobr.</th><th>Conv.</th><th>Horas</th><th>SPH</th><th title="% respondidos en 20 seg o menos">SLA</th></tr></thead><tbody>' +
+    const tablaR = (lista) => '<thead><tr><th>#</th><th class="l">Asesor</th><th class="l">Sup.</th><th>Leads</th><th>Logros</th><th>Cobr.</th><th>Conv.</th><th>Horas</th><th>SPH</th><th title="% respondidos en 20 seg o menos">SLA</th></tr></thead><tbody>' +
       (lista.length ? lista.map((a, i) => `<tr><td><span class="rank ${i < 3 ? 'top' : ''}">${i + 1}</span></td><td class="l" title="${esc(a.asesor)}">${esc(a.asesor.split(' ').slice(0, 3).join(' '))}</td><td class="l" title="${esc(a.sup)}">${esc(a.sup.split(' ')[0])}</td><td>${fInt(a.leads)}</td><td>${fInt(a.ventas_brutas)}</td><td>${fInt(a.ventas_cobradas)}</td><td>${semaf(a.conversion, META_CONV, fPct(a.conversion))}</td><td>${fH(a.horas)}</td><td>${semaf(a.sph, gR.sph, fSph(a.sph))}</td><td>${semSla(a)}</td></tr>`).join('')
         : '<tr><td colspan="10" class="vacio">Sin asesores con asistencia</td></tr>') + '</tbody>';
     $('t-top').innerHTML = tablaR(mejores);
@@ -1150,16 +1150,16 @@
     $('ven-sup').innerHTML = ['Todos', ...sups].map((s) => `<option>${esc(s)}</option>`).join('');
     $('ven-sup').value = state.venSup;
     const rows = venFiltrado(), t = sumVen(rows);
-    $('tiles-ven').innerHTML = tile('Ventas brutas', fInt(t.brutas), 'capturadas hoy') +
+    $('tiles-ven').innerHTML = tile('Logros', fInt(t.brutas), 'capturadas hoy') +
       tile('Cobradas', fInt(t.cobradas), 'cobradas hoy', 'ok') +
       tile('Triple Pack', fInt(t.triple), fPct(t.triple / t.cobradas) + ' de cobradas') +
       tile('Doble Pack', fInt(t.doble), fPct(t.doble / t.cobradas) + ' de cobradas') +
       tile('Con streaming', fInt(t.streaming), fPct(t.streaming / t.cobradas) + ' de cobradas') +
-      tile('Rechazo validación', fInt(t.rechVal), fPct(t.rechVal / t.brutas) + ' de brutas', t.rechVal ? 'alerta' : '') +
-      tile('Rechazo backoffice', fInt(t.rechBo), fPct(t.rechBo / t.brutas) + ' de brutas', t.rechBo ? 'alerta' : '') +
+      tile('Rechazo validación', fInt(t.rechVal), fPct(t.rechVal / t.brutas) + ' de los logros', t.rechVal ? 'alerta' : '') +
+      tile('Rechazo backoffice', fInt(t.rechBo), fPct(t.rechBo / t.brutas) + ' de los logros', t.rechBo ? 'alerta' : '') +
       tile('Domiciliadas', fInt(t.domicilia), fPct(t.domicilia / t.cobradas) + ' de cobradas');
 
-    const pasos = [['Brutas', t.brutas], ['Pendientes de validar', t.pendVal], ['Rechazadas en validación', t.rechVal], ['Aprobadas validación', t.aprobadas], ['Ingresadas backoffice', t.ingresadas], ['Ya cobradas', t.cobradasDeHoy]];
+    const pasos = [['Logros', t.brutas], ['Pendientes de validar', t.pendVal], ['Rechazadas en validación', t.rechVal], ['Aprobadas validación', t.aprobadas], ['Ingresadas backoffice', t.ingresadas], ['Ya cobradas', t.cobradasDeHoy]];
     $('ven-embudo').innerHTML = pasos.map(([l, v]) => `<div class="emb"><span>${l}</span><span class="hb-track"><span class="hb-fill" style="width:${t.brutas ? (100 * v / t.brutas).toFixed(1) : 0}%"></span></span><span class="hb-val">${fInt(v)} · ${fPct(v / t.brutas)}</span></div>`).join('') +
       (t.cobradas > t.cobradasDeHoy ? `<p class="note">+ <b>${fInt(t.cobradas - t.cobradasDeHoy)}</b> cobradas hoy de ventas capturadas otro día · total cobradas hoy: <b>${fInt(t.cobradas)}</b></p>` : '');
 
@@ -1183,7 +1183,7 @@
 
     const base = venFiltrado(false);
     const fila = (lab, x, cls = '', attr = '') => `<tr class="${cls}" ${attr}><td class="l">${lab}</td><td>${fInt(x.brutas)}</td><td>${fInt(x.cobradas)}</td><td>${fInt(x.triple)}</td><td>${fInt(x.doble)}</td><td>${fPct(x.triple / x.cobradas)}</td><td>${fPct(x.doble / x.cobradas)}</td><td>${fInt(x.streaming)}</td><td>${fInt(x.domicilia)}</td><td>${fPct(x.domicilia / x.cobradas)}</td><td>${fInt(x.aprobadas)}</td><td>${fInt(x.pendVal)}</td><td>${fInt(x.rechVal)}</td><td>${fInt(x.rechBo)}</td><td>${fPct((x.rechVal + x.rechBo) / x.brutas)}</td></tr>`;
-    $('ven-sups').innerHTML = `<thead><tr><th colspan="15" class="l tit-tabla">Ventas de hoy ${fechaLarga(VENTAS[0].fecha)} · corte a las ${horaCorte(VENTAS[0].corte)}</th></tr><tr><th>Supervisor</th><th>Brutas</th><th>Cobradas</th><th>Triple</th><th>Doble</th><th>% Triple</th><th>% Doble</th><th>Stream.</th><th>Domic.</th><th>% Domic.</th><th>Aprob. val.</th><th>Pend. val.</th><th>Rech. val.</th><th>Rech. BO</th><th>% Rechazo</th></tr></thead><tbody>` +
+    $('ven-sups').innerHTML = `<thead><tr><th colspan="15" class="l tit-tabla">Ventas de hoy ${fechaLarga(VENTAS[0].fecha)} · corte a las ${horaCorte(VENTAS[0].corte)}</th></tr><tr><th>Supervisor</th><th>Logros</th><th>Cobradas</th><th>Triple</th><th>Doble</th><th>% Triple</th><th>% Doble</th><th>Stream.</th><th>Domic.</th><th>% Domic.</th><th>Aprob. val.</th><th>Pend. val.</th><th>Rech. val.</th><th>Rech. BO</th><th>% Rechazo</th></tr></thead><tbody>` +
       [...new Set(base.map((r) => r.supervisor))].map((s) => ({ s, x: sumVen(base.filter((r) => r.supervisor === s)) })).sort((a, b) => b.x.brutas - a.x.brutas)
         .map(({ s, x }) => fila(esc(s), x, '', `data-vsup="${esc(s)}" style="cursor:pointer${s === state.venSup ? ';font-weight:600' : ''}"`)).join('') + fila('Total', sumVen(base), 'tot') + '</tbody>';
     dibujarAcum();
@@ -1362,8 +1362,8 @@
     const porH = horas.map((f) => sumar(DATA.filter((r) => fr(r.hora) === f)));
     const labH = horas.map((f) => f + ':00');
     kpi('k-leads', 'Leads', fInt(tot.leads), `Bitrix ${fInt(tot.leads_bitrix)} · Neotel ${fInt(tot.leads_neotel)}${tipoG(tot)}`, chispa(porH.map((t) => t.leads), DC.leads));
-    kpi('k-bru', 'Ventas brutas', fInt(tot.ventas_brutas), `${fPct(tot.ventas_brutas / tot.leads)} de los leads`, chispa(porH.map((t) => t.ventas_brutas), DC.bru));
-    kpi('k-cob', 'Cobradas', fInt(tot.ventas_cobradas), `SPH ${fSph(tot.sph)} · ${fPct(tot.pct_cobrado)} de brutas`, chispa(porH.map((t) => t.ventas_cobradas), DC.cob));
+    kpi('k-bru', 'Logros', fInt(tot.ventas_brutas), `${fPct(tot.ventas_brutas / tot.leads)} de los leads`, chispa(porH.map((t) => t.ventas_brutas), DC.bru));
+    kpi('k-cob', 'Cobradas', fInt(tot.ventas_cobradas), `SPH ${fSph(tot.sph)} · ${fPct(tot.pct_cobrado)} de los logros`, chispa(porH.map((t) => t.ventas_cobradas), DC.cob));
     kpi('k-conv', 'Conversión', `<span class="${semCls(tot.conversion, 0.07)}">${fPct(tot.conversion)}</span>`, 'meta 7% · cobradas ÷ leads', anillo(tot.conversion / 0.07, semCol(tot.conversion, 0.07), Math.round(100 * Math.min(1, tot.conversion / 0.07)) + '%', 64, 'de la meta'));
     kpi('k-sla', 'SLA 20 s', tot.resp_n ? `<span class="${semCls(tot.sla, 0.8)}">${fPct(tot.sla)}</span>` : '—', tot.resp_n ? `${fInt(tot.resp_ok)} de ${fInt(tot.resp_n)} · meta 80%` : 'sin datos de conversaciones', anillo(tot.sla, semCol(tot.sla, 0.8), tot.resp_n ? Math.round(100 * tot.sla) + '%' : '—'));
     const A = sumAus(ASIS), pa = A.programado ? A.asistencia / A.programado : NaN;
@@ -1371,16 +1371,16 @@
     // leads por hora
     $('d-leads').innerHTML = dColumnas(porH.map((t) => t.leads), labH, DC.leads, horas.map((f, i) => `<b>${labH[i]}</b><br>${fInt(porH[i].leads)} leads<br>Bitrix ${fInt(porH[i].leads_bitrix)} · Neotel ${fInt(porH[i].leads_neotel)}${tipoG(porH[i], '<br>Google: ', '')}<br>Conversión ${fPct(porH[i].conversion)}`), { etiquetas: true, aria: 'Leads por hora' });
     // ventas por hora
-    $('d-ven').innerHTML = horas.length > 1 ? dLineas([{ n: 'Brutas', c: DC.bru, v: porH.map((t) => t.ventas_brutas) }, { n: 'Cobradas', c: DC.cob, v: porH.map((t) => t.ventas_cobradas) }], labH, { aria: 'Ventas brutas y cobradas por hora' }) : '<div class="dvacio">Faltan horas para la gráfica</div>';
+    $('d-ven').innerHTML = horas.length > 1 ? dLineas([{ n: 'Logros', c: DC.bru, v: porH.map((t) => t.ventas_brutas) }, { n: 'Cobradas', c: DC.cob, v: porH.map((t) => t.ventas_cobradas) }], labH, { aria: 'Logros y cobradas por hora' }) : '<div class="dvacio">Faltan horas para la gráfica</div>';
     // camino de las ventas
     const V = sumVen(VENTAS);
-    $('d-emb').innerHTML = VENTAS.length ? dbars([['Brutas', V.brutas], ['Aprobadas validación', V.aprobadas], ['Ingresadas backoffice', V.ingresadas], ['Ya cobradas', V.cobradasDeHoy]]
-      .map(([n, v]) => ({ n, v, s: V.brutas ? fPct(v / V.brutas) : '', tip: `${n}: <b>${fInt(v)}</b> · ${fPct(v / V.brutas)} de brutas` })), DC.teal) +
+    $('d-emb').innerHTML = VENTAS.length ? dbars([['Logros', V.brutas], ['Aprobadas validación', V.aprobadas], ['Ingresadas backoffice', V.ingresadas], ['Ya cobradas', V.cobradasDeHoy]]
+      .map(([n, v]) => ({ n, v, s: V.brutas ? fPct(v / V.brutas) : '', tip: `${n}: <b>${fInt(v)}</b> · ${fPct(v / V.brutas)} de los logros` })), DC.teal) +
       `<div class="ks" style="margin-top:8px;color:var(--d-mut);font-size:11.5px">Rechazadas: validación <b style="color:#fff">${fInt(V.rechVal)}</b> · backoffice <b style="color:#fff">${fInt(V.rechBo)}</b>${V.cobradas > V.cobradasDeHoy ? ` · +${fInt(V.cobradas - V.cobradasDeHoy)} cobradas de otros días` : ''}</div>` : '<div class="dvacio">Sin ventas de hoy todavía</div>';
     // ranking de supervisores
     const sups = supervisores().map((s) => ({ s, t: sumar(DATA.filter((r) => r.supervisor === s)) })).sort((a, b) => b.t.ventas_cobradas - a.t.ventas_cobradas || b.t.sph - a.t.sph);
     $('d-sup').innerHTML = dbars(sups.slice(0, 8).map((x, i) => ({ n: `${i + 1}. ${corto(x.s)}`, v: x.t.ventas_cobradas, s: fPct(x.t.conversion),
-      tip: `<b>${esc(x.s)}</b><br>Cobradas: <b>${fInt(x.t.ventas_cobradas)}</b> · Brutas ${fInt(x.t.ventas_brutas)}<br>Conversión ${fPct(x.t.conversion)} · SPH ${fSph(x.t.sph)}${x.t.resp_n ? '<br>SLA 20 s ' + fPct(x.t.sla) : ''}` })), DC.cob);
+      tip: `<b>${esc(x.s)}</b><br>Cobradas: <b>${fInt(x.t.ventas_cobradas)}</b> · Logros ${fInt(x.t.ventas_brutas)}<br>Conversión ${fPct(x.t.conversion)} · SPH ${fSph(x.t.sph)}${x.t.resp_n ? '<br>SLA 20 s ' + fPct(x.t.sla) : ''}` })), DC.cob);
     // asistencia por turno
     const turnos = [...new Set(ASIS.map((r) => r.turno).filter(Boolean))].sort();
     $('d-asis').innerHTML = ASIS.length ? '<div class="rings">' + [...turnos, 'Total'].map((tu) => { const t = sumAus(tu === 'Total' ? ASIS : ASIS.filter((r) => r.turno === tu)), p = t.programado ? t.asistencia / t.programado : NaN;
@@ -1447,7 +1447,7 @@
     const tabla = (campo, titulo) => {
       const grupos = [...new Set(PIPES.map((r) => r[campo] || 'Sin origen'))].map((g) => ({ g, ...suma(PIPES.filter((r) => (r[campo] || 'Sin origen') === g)) }))
         .sort((a, b) => (especiales.includes(a.g) - especiales.includes(b.g)) || b.leads - a.leads || b.cobradas - a.cobradas);
-      return `<table><thead><tr><th class="l">${titulo}</th><th>Leads</th><th>Brutas</th><th>Cobradas</th><th>Conv.</th><th>% Cobrado</th></tr></thead><tbody>` +
+      return `<table><thead><tr><th class="l">${titulo}</th><th>Leads</th><th>Logros</th><th>Cobradas</th><th>Conv.</th><th>% Cobrado</th></tr></thead><tbody>` +
         grupos.map((x) => fila(esc(x.g), x, especiales.includes(x.g) ? 'muted' : '')).join('') + fila('Total', suma(PIPES), 'tot') + '</tbody></table>';
     };
     $('pip-res').innerHTML = tabla('pipeline', 'Pipeline');
@@ -1516,7 +1516,7 @@
       : `<span style="color:#d7192d;font-weight:700" title="No está en el catálogo: no cuenta">✗</span> <button class="btn-l" data-agregar="${i}" style="padding:2px 8px;font-size:12px">Agregar</button>`;
     const fila = (x, i, cls = '') => `<tr class="${cls}"><td class="l">${esc(x.origen)}</td><td>${x.fuente}</td><td>${fInt(x.leads)}</td><td>${fInt(x.brutas)}</td><td>${fInt(x.cobradas)}</td><td>${x.leads ? fPct(x.cobradas / x.leads) : '—'}</td><td>${i === null ? '' : marca(x, i)}</td></tr>`;
     const t = ORI.reduce((a, x) => ({ origen: 'Total', fuente: '', leads: a.leads + (x.cat === false ? 0 : x.leads), brutas: a.brutas + x.brutas, cobradas: a.cobradas + x.cobradas }), { leads: 0, brutas: 0, cobradas: 0 });
-    $('int-ori').innerHTML = '<thead><tr><th class="l">Origen</th><th>Fuente</th><th>Leads</th><th>Brutas</th><th>Cobradas</th><th>Conv</th><th>En catálogo</th></tr></thead><tbody>' +
+    $('int-ori').innerHTML = '<thead><tr><th class="l">Origen</th><th>Fuente</th><th>Leads</th><th>Logros</th><th>Cobradas</th><th>Conv</th><th>En catálogo</th></tr></thead><tbody>' +
       ORI.map((x, i) => fila(x, i, ESPECIALES.includes(x.origen) || x.cat === false ? 'muted' : '')).join('') + fila(t, null, 'tot') + '</tbody>';
     $('int-ori').querySelectorAll('[data-agregar]').forEach((b) => {
       b.onclick = async () => {
@@ -1530,7 +1530,7 @@
   }
   $('dl-ori').onclick = () => {
     if (!ORI.length || !window.XLSX) return;
-    const aoa = [['Origen', 'Fuente', 'Leads', 'Brutas', 'Cobradas', 'Conv', 'En catálogo'],
+    const aoa = [['Origen', 'Fuente', 'Leads', 'Logros', 'Cobradas', 'Conv', 'En catálogo'],
       ...ORI.map((x) => [x.origen, x.fuente, x.leads, x.brutas, x.cobradas, x.leads ? r1(x.cobradas / x.leads) : '', x.cat === null ? '—' : x.cat ? '✓' : '✗'])];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, hoja(aoa, [5]), 'Origenes de hoy');
@@ -1563,7 +1563,7 @@
   $('dl-rank').onclick = () => {                    // ranking completo del turno elegido, del 1 al último
     if (!window.XLSX || !RANK_DL.lista.length) { alert('No hay asesores con conexión en este filtro.'); return; }
     const orden = [...RANK_DL.lista].sort((a, b) => b.ventas_cobradas - a.ventas_cobradas || (b.sph || 0) - (a.sph || 0) || b.ventas_brutas - a.ventas_brutas || a.horas - b.horas);
-    const aoa = [['#', 'Asesor', 'Supervisor', 'Turno', 'Leads', 'Brutas', 'Cobradas', 'Conversión', 'Horas', 'SPH'],
+    const aoa = [['#', 'Asesor', 'Supervisor', 'Turno', 'Leads', 'Logros', 'Cobradas', 'Conversión', 'Horas', 'SPH'],
       ...orden.map((a, i) => [i + 1, a.asesor, a.sup, a.turno, a.leads, a.ventas_brutas, a.ventas_cobradas, a.leads ? a.ventas_cobradas / a.leads : '', Math.round(a.horas * 10) / 10, a.horas ? Math.round(100 * a.ventas_cobradas / a.horas) / 100 : ''])];
     const wb = XLSX.utils.book_new(), ws = hoja(aoa, [7]);
     ws['!cols'] = [{ wch: 5 }, { wch: 34 }, { wch: 30 }, { wch: 12 }, ...Array(6).fill({ wch: 11 })];
@@ -1640,7 +1640,7 @@
     el.querySelectorAll('.hit').forEach((h) => {
       const show = (ev) => {
         const r = rows[+h.dataset.i];
-        tip.innerHTML = `<b>${esc(r.f)}</b><br>Leads: ${fInt(r.leads)}<br>Brutas: ${fInt(r.ventas_brutas)} · Cobradas: ${fInt(r.ventas_cobradas)}<br>Conv. ${fPct(r.conversion)} · SPH ${fSph(r.sph)}`;
+        tip.innerHTML = `<b>${esc(r.f)}</b><br>Leads: ${fInt(r.leads)}<br>Logros: ${fInt(r.ventas_brutas)} · Cobradas: ${fInt(r.ventas_cobradas)}<br>Conv. ${fPct(r.conversion)} · SPH ${fSph(r.sph)}`;
         tip.style.display = 'block';
         const bx = el.getBoundingClientRect();
         tip.style.left = Math.max(0, Math.min(el.clientWidth - tip.offsetWidth, ev.clientX - bx.left + 12)) + 'px';
@@ -1654,7 +1654,7 @@
   // ---------- Descargas (solo resultados) ----------
   const r1 = (v) => isFinite(v) ? Math.round(v * 1000) / 1000 : '';
   const filaRes = (t) => [t.leads, t.leads_bitrix, t.leads_neotel, t.ventas_brutas, t.ventas_cobradas, r1(t.conversion), Math.round(t.horas * 10) / 10, r1(t.sph), t.resp_n ? Math.round(t.sla * 1000) / 10 : ''];
-  const ENC = ['Leads', 'Leads Bitrix', 'Leads Neotel', 'Ventas brutas', 'Ventas cobradas', 'Conversión', 'Horas al corte', 'SPH', 'SLA 20 s (%)'];
+  const ENC = ['Leads', 'Leads Bitrix', 'Leads Neotel', 'Logros', 'Ventas cobradas', 'Conversión', 'Horas al corte', 'SPH', 'SLA 20 s (%)'];
   function hoja(aoa, pctCols) {
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     ws['!cols'] = aoa[0].map((_, i) => ({ wch: i < 2 ? 30 : 14 }));
@@ -1936,7 +1936,7 @@
     let ab = P.antes.ventas_brutas, ac = P.antes.ventas_cobradas;
     const pts = filas.map((f) => { ab += f.bru; ac += f.cob; return { h: f.h, real: f.real, b: ab, c: ac }; });
     const max = Math.max(5, ab, ac) * 1.12, bw = (W - m.l - m.r) / pts.length, cx = (i) => m.l + i * bw + bw / 2, y = (v) => m.t + (H - m.t - m.b) * (1 - v / max);
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas brutas y cobradas acumuladas reales y proyectadas">`;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Logros y cobradas acumuladas reales y proyectadas">`;
     rejilla(max).forEach((g) => { s += `<line class="rej" x1="${m.l}" x2="${W - m.r}" y1="${y(g)}" y2="${y(g)}"/><text class="eje" x="${m.l - 6}" y="${y(g) + 4}" text-anchor="end">${fInt(g)}</text>`; });
     pts.forEach((q, i) => { s += `<text class="eje" x="${cx(i)}" y="${H - 8}" text-anchor="middle">${q.h}:00</text>`; });
     const serie = (k, col, lab) => {
@@ -1949,12 +1949,12 @@
       const f = pts[pts.length - 1]; o += `<text x="${cx(pts.length - 1) + 8}" y="${y(f[k]) + 4}" font-size="11.5" font-weight="700" fill="${col}">${lab} ${fInt(f[k])}</text>`;
       return o;
     };
-    s += serie('b', PRC.bru, 'Brutas') + serie('c', PRC.cob, 'Cobr.');
+    s += serie('b', PRC.bru, 'Logros') + serie('c', PRC.cob, 'Cobr.');
     pts.forEach((q, i) => { s += `<rect class="hit" x="${m.l + i * bw}" y="${m.t}" width="${bw}" height="${H - m.t - m.b}" data-i="${i}"/>`; });
     cont.innerHTML = s + '</svg><div class="tip"></div>';
     cont.querySelectorAll('.hit').forEach((r) => {
       r.onmousemove = (e) => { const q = pts[+r.dataset.i], b = cont.getBoundingClientRect();
-        prTip(cont, `<b>Acumulado a las ${q.h}:59 · ${q.real ? 'real' : 'proyección'}</b><br><i style="background:${PRC.bru}"></i>Brutas: <b>${fInt(q.b)}</b><br><i style="background:${PRC.cob}"></i>Cobradas: <b>${fInt(q.c)}</b>`, e.clientX - b.left, e.clientY - b.top); };
+        prTip(cont, `<b>Acumulado a las ${q.h}:59 · ${q.real ? 'real' : 'proyección'}</b><br><i style="background:${PRC.bru}"></i>Logros: <b>${fInt(q.b)}</b><br><i style="background:${PRC.cob}"></i>Cobradas: <b>${fInt(q.c)}</b>`, e.clientX - b.left, e.clientY - b.top); };
       r.onmouseleave = () => { cont.querySelector('.tip').style.opacity = 0; };
     });
   }
@@ -2044,19 +2044,19 @@
     const L = P.antes.leads + P.filas.reduce((s, f) => s + f.leads, 0);
     const Bv = P.antes.ventas_brutas + P.filas.reduce((s, f) => s + f.bru, 0), Cv = P.antes.ventas_cobradas + P.filas.reduce((s, f) => s + f.cob, 0);
     const conv = L ? Cv / L : 0, convC = conv >= 0.07 ? 'ok' : conv >= 0.035 ? '' : 'alerta';
-    $('tiles-dia').innerHTML = tile('Leads al cierre', fInt(L), `llevas ${fInt(P.realT.leads)} al corte`) + tile('Ventas brutas al cierre', fInt(Bv), `llevas ${fInt(P.realT.ventas_brutas)} · ${fPct(P.tasaB)} de los leads`) +
+    $('tiles-dia').innerHTML = tile('Leads al cierre', fInt(L), `llevas ${fInt(P.realT.leads)} al corte`) + tile('Logros al cierre', fInt(Bv), `llevas ${fInt(P.realT.ventas_brutas)} · ${fPct(P.tasaB)} de los leads`) +
       tile('Ventas cobradas al cierre', fInt(Cv), `llevas ${fInt(P.realT.ventas_cobradas)} · ${fPct(P.tasaC)} de los leads`) + tile('Conversión proyectada', fPct(conv), 'cobradas ÷ leads · meta 7%', convC);
     $('pr-g3-t').textContent = `Leads por hora: reales y proyectados · corte ${horaCorte(CORTE)}`;
     grafLeadsDia($('pr-g3'), P.filas, P.hC);
     grafVentasDia($('pr-g4'), P.filas, P);
     let aL = P.antes.leads, aB = P.antes.ventas_brutas, aC = P.antes.ventas_cobradas;
     const r0 = (v) => fInt(v);
-    $('pr-dia').innerHTML = '<thead><tr><th>Hora</th><th>Leads</th><th>Brutas</th><th>Cobradas</th><th class="sep">Leads acum.</th><th>Brutas acum.</th><th>Cobradas acum.</th></tr></thead><tbody>' +
+    $('pr-dia').innerHTML = '<thead><tr><th>Hora</th><th>Leads</th><th>Logros</th><th>Cobradas</th><th class="sep">Leads acum.</th><th>Logros acum.</th><th>Cobradas acum.</th></tr></thead><tbody>' +
       (P.antes.leads || P.antes.ventas_brutas || P.antes.ventas_cobradas ? `<tr><td>Antes de 9:00</td><td>${r0(P.antes.leads)}</td><td>${r0(P.antes.ventas_brutas)}</td><td>${r0(P.antes.ventas_cobradas)}</td><td class="sep">${r0(aL)}</td><td>${r0(aB)}</td><td>${r0(aC)}</td></tr>` : '') +
       P.filas.map((f) => { aL += f.leads; aB += f.bru; aC += f.cob; const st = f.real ? '' : ' *';
         return `<tr class="${f.real ? '' : 'proy'}"><td>${f.h}:00</td><td>${r0(f.leads)}${st}</td><td>${r0(f.bru)}${st}</td><td>${r0(f.cob)}${st}</td><td class="sep"><b>${r0(aL)}</b></td><td><b>${r0(aB)}</b></td><td><b>${r0(aC)}</b></td></tr>`; }).join('') +
       `<tr class="tot"><td>Cierre del día</td><td>${r0(L)}</td><td>${r0(Bv)}</td><td>${r0(Cv)}</td><td class="sep">${r0(L)}</td><td>${r0(Bv)}</td><td>${r0(Cv)}</td></tr></tbody>`;
-    $('pr-dia-nota').innerHTML = `* Proyectado. Leads: mismo ritmo que la calculadora (${fInt(P.ritmo.B + P.ritmo.N)} por hora). Brutas y cobradas: leads proyectados × la tasa real de hoy al corte (brutas ${fPct(P.tasaB)} y cobradas ${fPct(P.tasaC)} de los leads). Cierre = hasta las 20:59; incluye lo que entró antes de las 9:00.`;
+    $('pr-dia-nota').innerHTML = `* Proyectado. Leads: mismo ritmo que la calculadora (${fInt(P.ritmo.B + P.ritmo.N)} por hora). Logros y cobradas: leads proyectados × la tasa real de hoy al corte (logros ${fPct(P.tasaB)} y cobradas ${fPct(P.tasaC)} de los leads). Cierre = hasta las 20:59; incluye lo que entró antes de las 9:00.`;
   }
   $('pr-modo').querySelectorAll('button').forEach((b) => { b.onclick = () => { state.pr.modo = b.dataset.m; dibujarPr(); }; });
   $('pr-met').onchange = (e) => { state.pr.met = e.target.value; dibujarPr(); };
