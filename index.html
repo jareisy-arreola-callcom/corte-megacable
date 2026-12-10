@@ -862,7 +862,7 @@
   }
 
   // ---------- Tablas ----------
-  const COLS = [['leads', 'Leads', fInt], ['ventas_brutas', 'Logros', fInt], ['ventas_cobradas', 'Cobradas', fInt], ['conversion', 'Conv.', fPct], ['sph', 'SPH', fSph]];
+  const COLS = [['leads', 'Leads', fInt], ['ventas_brutas', 'Logros', fInt], ['ventas_cobradas', 'Cobradas', fInt], ['conversion', 'Conv cobro', fPct], ['sph', 'SPH', fSph]];
   function tablaHoras(rows, conTipo = false) {
     const cols = conTipo ? [COLS[0], ['leads_c2c', '↳ C2C', fInt, 'sub-g'], ['leads_call', '↳ Call', fInt, 'sub-g'], ...COLS.slice(1)] : COLS;
     let h = '<thead><tr><th>Hora</th>' + cols.map((c) => `<th class="${c[3] || ''}">${c[1]}</th>`).join('') + '</tr></thead><tbody>';
@@ -903,7 +903,7 @@
     const fTxt = isNaN(fd) ? FECHA : fd.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     $('cb-fecha').textContent = fTxt.charAt(0).toUpperCase() + fTxt.slice(1);
     $('cb-hora').textContent = hc ? hc + ' hrs' : '—';
-    $('lede').innerHTML = `Corte del <b>${esc(FECHA)}</b> a las <b>${esc(hc)}</b>: <b>${fInt(tot.leads)}</b> leads · <b>${fInt(tot.ventas_cobradas)}</b> cobradas de <b>${fInt(tot.ventas_brutas)}</b> logros · Conversión <b>${fPct(tot.conversion)}</b> · SPH <b>${fSph(tot.sph)}</b>`;
+    $('lede').innerHTML = `Corte del <b>${esc(FECHA)}</b> a las <b>${esc(hc)}</b>: <b>${fInt(tot.leads)}</b> leads · <b>${fInt(tot.ventas_cobradas)}</b> cobradas de <b>${fInt(tot.ventas_brutas)}</b> logros · Conv cobro <b>${fPct(tot.conversion)}</b> · SPH <b>${fSph(tot.sph)}</b>`;
 
     document.querySelectorAll('[data-page]').forEach((s) => { s.hidden = s.dataset.page !== state.tab; });
     document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)));
@@ -913,7 +913,7 @@
     const hayGhl = sumar(DATA).leads_ghl > 0;   // GHL pendiente: mientras no traiga datos sale "—"
     $('int-gen-aviso').hidden = !slaPend();
     const filaG = (lab, t, cls = '') => `<tr class="${cls}"><td>${esc(lab)}</td><td>${fInt(t.leads_bitrix)}</td><td>${fInt(t.leads_call)}</td><td>${fInt(t.leads_c2c)}</td><td>${hayGhl ? fInt(t.leads_ghl) : '—'}</td><td>${fInt(t.ventas_brutas)}</td><td>${fInt(t.ventas_cobradas)}</td><td title="${fInt(t.ventas_brutas)} logros ÷ ${fInt(t.leads)} leads">${fPct(t.ventas_brutas / t.leads)}</td><td title="${fInt(t.ventas_cobradas)} cobradas ÷ ${fInt(t.leads)} leads">${fPct(t.conversion)}</td><td title="${fH(t.horas)} h">${fSph(t.sph)}</td>${slaPend() ? '<td class="muted" title="No bajó Conversaciones de Bitrix de hoy">Sin dato</td>' : `<td title="${t.resp_n ? fInt(t.resp_ok) + ' de ' + fInt(t.resp_n) + ' respondidos en 20 seg o menos' : 'sin datos'}">${t.resp_n ? fPct(t.sla) : '—'}</td>`}</tr>`;
-    $('int-gen').innerHTML = '<thead><tr><th>Hora</th><th>Bitrix</th><th title="Llamó directo al número (Neotel, Landing = TELEFONO)">Neotel Inb</th><th title="Dejó su número en la landing (Neotel, click to call)">Neotel Landing</th><th>GHL</th><th title="Ventas capturadas hoy (antes: brutas)">Logros</th><th>Cobradas</th><th title="Logros ÷ leads">Conv logro</th><th title="Cobradas ÷ leads">Conv</th><th>Sph</th><th>Sla</th></tr></thead><tbody>' +
+    $('int-gen').innerHTML = '<thead><tr><th>Hora</th><th>Bitrix</th><th title="Llamó directo al número (Neotel, Landing = TELEFONO)">Neotel Inb</th><th title="Dejó su número en la landing (Neotel, click to call)">Neotel Landing</th><th>GHL</th><th title="Ventas capturadas hoy (antes: brutas)">Logros</th><th>Cobradas</th><th title="Logros ÷ leads">Conv logro</th><th title="Cobradas ÷ leads">Conv cobro</th><th>Sph</th><th>Sla</th></tr></thead><tbody>' +
       frPresentes().map((f) => filaG(fhLab(f), sumar(DATA.filter((r) => fr(r.hora) === f)))).join('') + filaG('Total', sumar(DATA), 'tot') + '</tbody>';
     dibujarGhl();
     dibujarPipes();
@@ -935,7 +935,7 @@
     // Resumen
     $('chips').querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === state.camp)));
     $('tiles-res').innerHTML = tiles(sumar(deCamp(state.camp)));
-    let tc = '<thead><tr><th>Campaña</th><th>Leads</th><th>Logros</th><th>Cobradas</th><th>Conv.</th><th>Horas</th><th>SPH</th></tr></thead><tbody>';
+    let tc = '<thead><tr><th>Campaña</th><th>Leads</th><th>Logros</th><th>Cobradas</th><th>Conv cobro</th><th>Horas</th><th>SPH</th></tr></thead><tbody>';
     const fc = (lab, t, cls) => `<tr class="${cls}"><td>${esc(lab)}</td><td>${fInt(t.leads)}</td><td>${fInt(t.ventas_brutas)}</td><td>${fInt(t.ventas_cobradas)}</td><td>${fPct(t.conversion)}</td><td>${fH(t.horas)}</td><td>${fSph(t.sph)}</td></tr>`;
     canales.forEach((c) => { tc += fc(titulo(c), sumar(deCamp(c)), ''); });
     $('t-camp').innerHTML = tc + fc('Total', tot, 'tot') + '</tbody>';
@@ -967,7 +967,7 @@
     supRows.forEach((t) => { t.sinresp = CONV.filter((c) => c.supervisor === t.supervisor).length; });
     supRows.forEach((t) => { t.lugar = lugAhora[t.supervisor]; t.mov = hayAntes ? lugAntes[t.supervisor] - t.lugar : 0; });
     const flecha = (m) => m > 0 ? `<span class="mov sube" title="Subió ${m} lugar(es) vs la hora anterior">▲${m}</span>` : m < 0 ? `<span class="mov baja" title="Bajó ${-m} lugar(es) vs la hora anterior">▼${-m}</span>` : '<span class="mov igual" title="Mismo lugar que la hora anterior">=</span>';
-    const SC = [['lugar', '#'], ['supervisor', 'Supervisor', null, 'l'], ['leads', 'Leads'], ['ventas_brutas', 'Logros'], ['ventas_cobradas', 'Cobradas'], ['conversion', 'Conv.'], ['horas', 'Horas'], ['sph', 'SPH'], ['sla', 'SLA 20 s'], ['sinresp', 'Sin resp.']];
+    const SC = [['lugar', '#'], ['supervisor', 'Supervisor', null, 'l'], ['leads', 'Leads'], ['ventas_brutas', 'Logros'], ['ventas_cobradas', 'Cobradas'], ['conversion', 'Conv cobro'], ['horas', 'Horas'], ['sph', 'SPH'], ['sla', 'SLA 20 s'], ['sinresp', 'Sin resp.']];
     $('t-sups').innerHTML = encab(SC, state.sortSup, 'sup') + '<tbody>' + ordenar(supRows, state.sortSup).map((t) =>
       `<tr data-sup="${esc(t.supervisor)}" style="cursor:pointer${t.supervisor === state.sup ? ';font-weight:600' : ''}"><td class="lug"><span class="rank ${t.lugar <= 3 ? 'top' : ''}">${t.lugar}</span>${flecha(t.mov)}</td><td class="l">${esc(t.supervisor)}</td><td>${fInt(t.leads)}</td><td>${fInt(t.ventas_brutas)}</td><td>${fInt(t.ventas_cobradas)}</td><td>${semaf(t.conversion, META_CONV, fPct(t.conversion))}</td><td>${fH(t.horas)}</td><td>${semaf(t.sph, tot.sph, fSph(t.sph))}</td><td>${semSla(t)}</td><td>${pillSin(t.sinresp)}</td></tr>`).join('') +
       (() => { const r = sumar(DATA.filter((x) => !sups.includes(x.supervisor))); return r.leads || r.ventas_brutas || r.ventas_cobradas ? `<tr class="muted" title="Leads de Smart (Grupo A / Nesting) que en Bitrix siguen con el Bot u otro responsable que no es asesor del HC"><td></td><td class="l">Smart sin asignar (Bot)</td><td>${fInt(r.leads)}</td><td>${fInt(r.ventas_brutas)}</td><td>${fInt(r.ventas_cobradas)}</td><td>—</td><td>${fH(r.horas)}</td><td>—</td><td>—</td><td>${pillSin(CONV.filter((c) => !sups.includes(c.supervisor)).length)}</td></tr>` : ''; })() +
@@ -995,7 +995,7 @@
     $('low-tit').textContent = `🎯 Top 10 con oportunidad de mejora · ${cuandoR}`;
     // semáforo contra el promedio del grupo elegido: verde ≥ promedio, ámbar ≥ la mitad, rojo debajo
     const gR = sumar(conCx.flatMap((a) => sr.filter((r) => r.asesor === a.asesor)));
-    const tablaR = (lista) => '<thead><tr><th>#</th><th class="l">Asesor</th><th class="l">Sup.</th><th>Leads</th><th>Logros</th><th>Cobr.</th><th>Conv.</th><th>Horas</th><th>SPH</th><th title="% respondidos en 20 seg o menos">SLA</th></tr></thead><tbody>' +
+    const tablaR = (lista) => '<thead><tr><th>#</th><th class="l">Asesor</th><th class="l">Sup.</th><th>Leads</th><th>Logros</th><th>Cobr.</th><th>Conv cobro</th><th>Horas</th><th>SPH</th><th title="% respondidos en 20 seg o menos">SLA</th></tr></thead><tbody>' +
       (lista.length ? lista.map((a, i) => `<tr><td><span class="rank ${i < 3 ? 'top' : ''}">${i + 1}</span></td><td class="l" title="${esc(a.asesor)}">${esc(a.asesor.split(' ').slice(0, 3).join(' '))}</td><td class="l" title="${esc(a.sup)}">${esc(a.sup.split(' ')[0])}</td><td>${fInt(a.leads)}</td><td>${fInt(a.ventas_brutas)}</td><td>${fInt(a.ventas_cobradas)}</td><td>${semaf(a.conversion, META_CONV, fPct(a.conversion))}</td><td>${fH(a.horas)}</td><td>${semaf(a.sph, gR.sph, fSph(a.sph))}</td><td>${semSla(a)}</td></tr>`).join('')
         : '<tr><td colspan="10" class="vacio">Sin asesores con asistencia</td></tr>') + '</tbody>';
     $('t-top').innerHTML = tablaR(mejores);
@@ -1182,10 +1182,16 @@
       : '<div class="vacio">Sin rechazos en este filtro 🎉</div>';
 
     const base = venFiltrado(false);
-    const fila = (lab, x, cls = '', attr = '') => `<tr class="${cls}" ${attr}><td class="l">${lab}</td><td>${fInt(x.brutas)}</td><td>${fInt(x.cobradas)}</td><td>${fInt(x.triple)}</td><td>${fInt(x.doble)}</td><td>${fPct(x.triple / x.cobradas)}</td><td>${fPct(x.doble / x.cobradas)}</td><td>${fInt(x.streaming)}</td><td>${fInt(x.domicilia)}</td><td>${fPct(x.domicilia / x.cobradas)}</td><td>${fInt(x.aprobadas)}</td><td>${fInt(x.pendVal)}</td><td>${fInt(x.rechVal)}</td><td>${fInt(x.rechBo)}</td><td>${fPct((x.rechVal + x.rechBo) / x.brutas)}</td></tr>`;
-    $('ven-sups').innerHTML = `<thead><tr><th colspan="15" class="l tit-tabla">Ventas de hoy ${fechaLarga(VENTAS[0].fecha)} · corte a las ${horaCorte(VENTAS[0].corte)}</th></tr><tr><th>Supervisor</th><th>Logros</th><th>Cobradas</th><th>Triple</th><th>Doble</th><th>% Triple</th><th>% Doble</th><th>Stream.</th><th>Domic.</th><th>% Domic.</th><th>Aprob. val.</th><th>Pend. val.</th><th>Rech. val.</th><th>Rech. BO</th><th>% Rechazo</th></tr></thead><tbody>` +
-      [...new Set(base.map((r) => r.supervisor))].map((s) => ({ s, x: sumVen(base.filter((r) => r.supervisor === s)) })).sort((a, b) => b.x.brutas - a.x.brutas)
-        .map(({ s, x }) => fila(esc(s), x, '', `data-vsup="${esc(s)}" style="cursor:pointer${s === state.venSup ? ';font-weight:600' : ''}"`)).join('') + fila('Total', sumVen(base), 'tot') + '</tbody>';
+    // (10/12) leads de hoy por supervisor (datos del corte); sin asesor o sin supervisor en el HC = Gustavo, igual que las ventas
+    const SUP_DEF = 'Gustavo Ramirez Huerta';
+    const supLead = (s) => (!s || /^(sin supervisor|nan)$/i.test(String(s).trim())) ? SUP_DEF : s;
+    const leadsSup = {}; DATA.forEach((r) => { const s = supLead(r.supervisor); leadsSup[s] = (leadsSup[s] || 0) + r.leads_bitrix + r.leads_neotel + r.leads_ghl; });
+    const leadsTot = sumar(DATA).leads;
+    const cLeads = (n, x) => n ? `<td>${fInt(n)}</td><td title="${fInt(x.brutas)} logros ÷ ${fInt(n)} leads">${fPct(x.brutas / n)}</td><td title="${fInt(x.cobradas)} cobradas ÷ ${fInt(n)} leads">${fPct(x.cobradas / n)}</td>` : '<td class="muted">-</td><td class="muted">-</td><td class="muted">-</td>';
+    const fila = (lab, x, cls = '', attr = '', n = 0) => `<tr class="${cls}" ${attr}><td class="l">${lab}</td><td>${fInt(x.brutas)}</td><td>${fInt(x.cobradas)}</td>${cLeads(n, x)}<td>${fInt(x.triple)}</td><td>${fInt(x.doble)}</td><td>${fPct(x.triple / x.cobradas)}</td><td>${fPct(x.doble / x.cobradas)}</td><td>${fInt(x.streaming)}</td><td>${fInt(x.domicilia)}</td><td>${fPct(x.domicilia / x.cobradas)}</td><td>${fInt(x.aprobadas)}</td><td>${fInt(x.pendVal)}</td><td>${fInt(x.rechVal)}</td><td>${fInt(x.rechBo)}</td><td>${fPct((x.rechVal + x.rechBo) / x.brutas)}</td></tr>`;
+    $('ven-sups').innerHTML = `<thead><tr><th colspan="18" class="l tit-tabla">Ventas de hoy ${fechaLarga(VENTAS[0].fecha)} · corte a las ${horaCorte(VENTAS[0].corte)}</th></tr><tr><th>Supervisor</th><th>Logros</th><th>Cobradas</th><th title="Leads de hoy de los asesores del supervisor (Bitrix + Neotel + GHL); sin asesor = Gustavo">Leads</th><th>Conv logro</th><th>Conv cobro</th><th>Triple</th><th>Doble</th><th>% Triple</th><th>% Doble</th><th>Stream.</th><th>Domic.</th><th>% Domic.</th><th>Aprob. val.</th><th>Pend. val.</th><th>Rech. val.</th><th>Rech. BO</th><th>% Rechazo</th></tr></thead><tbody>` +
+      [...new Set([...base.map((r) => r.supervisor), ...Object.keys(leadsSup).filter((s) => leadsSup[s] > 0)])].map((s) => ({ s, x: sumVen(base.filter((r) => r.supervisor === s)) })).sort((a, b) => b.x.brutas - a.x.brutas || (leadsSup[b.s] || 0) - (leadsSup[a.s] || 0))
+        .map(({ s, x }) => fila(esc(s), x, '', `data-vsup="${esc(s)}" style="cursor:pointer${s === state.venSup ? ';font-weight:600' : ''}"`, leadsSup[s] || 0)).join('') + fila('Total', sumVen(base), 'tot', '', leadsTot) + '</tbody>';
     dibujarAcum();
   }
 
@@ -1447,7 +1453,7 @@
     const tabla = (campo, titulo) => {
       const grupos = [...new Set(PIPES.map((r) => r[campo] || 'Sin origen'))].map((g) => ({ g, ...suma(PIPES.filter((r) => (r[campo] || 'Sin origen') === g)) }))
         .sort((a, b) => (especiales.includes(a.g) - especiales.includes(b.g)) || b.leads - a.leads || b.cobradas - a.cobradas);
-      return `<table><thead><tr><th class="l">${titulo}</th><th>Leads</th><th>Logros</th><th>Cobradas</th><th>Conv.</th><th>% Cobrado</th></tr></thead><tbody>` +
+      return `<table><thead><tr><th class="l">${titulo}</th><th>Leads</th><th>Logros</th><th>Cobradas</th><th>Conv cobro</th><th>% Cobrado</th></tr></thead><tbody>` +
         grupos.map((x) => fila(esc(x.g), x, especiales.includes(x.g) ? 'muted' : '')).join('') + fila('Total', suma(PIPES), 'tot') + '</tbody></table>';
     };
     $('pip-res').innerHTML = tabla('pipeline', 'Pipeline');
@@ -1516,7 +1522,7 @@
       : `<span style="color:#d7192d;font-weight:700" title="No está en el catálogo: no cuenta">✗</span> <button class="btn-l" data-agregar="${i}" style="padding:2px 8px;font-size:12px">Agregar</button>`;
     const fila = (x, i, cls = '') => `<tr class="${cls}"><td class="l">${esc(x.origen)}</td><td>${x.fuente}</td><td>${fInt(x.leads)}</td><td>${fInt(x.brutas)}</td><td>${fInt(x.cobradas)}</td><td>${x.leads ? fPct(x.cobradas / x.leads) : '—'}</td><td>${i === null ? '' : marca(x, i)}</td></tr>`;
     const t = ORI.reduce((a, x) => ({ origen: 'Total', fuente: '', leads: a.leads + (x.cat === false ? 0 : x.leads), brutas: a.brutas + x.brutas, cobradas: a.cobradas + x.cobradas }), { leads: 0, brutas: 0, cobradas: 0 });
-    $('int-ori').innerHTML = '<thead><tr><th class="l">Origen</th><th>Fuente</th><th>Leads</th><th>Logros</th><th>Cobradas</th><th>Conv</th><th>En catálogo</th></tr></thead><tbody>' +
+    $('int-ori').innerHTML = '<thead><tr><th class="l">Origen</th><th>Fuente</th><th>Leads</th><th>Logros</th><th>Cobradas</th><th>Conv cobro</th><th>En catálogo</th></tr></thead><tbody>' +
       ORI.map((x, i) => fila(x, i, ESPECIALES.includes(x.origen) || x.cat === false ? 'muted' : '')).join('') + fila(t, null, 'tot') + '</tbody>';
     $('int-ori').querySelectorAll('[data-agregar]').forEach((b) => {
       b.onclick = async () => {
@@ -1530,7 +1536,7 @@
   }
   $('dl-ori').onclick = () => {
     if (!ORI.length || !window.XLSX) return;
-    const aoa = [['Origen', 'Fuente', 'Leads', 'Logros', 'Cobradas', 'Conv', 'En catálogo'],
+    const aoa = [['Origen', 'Fuente', 'Leads', 'Logros', 'Cobradas', 'Conv cobro', 'En catálogo'],
       ...ORI.map((x) => [x.origen, x.fuente, x.leads, x.brutas, x.cobradas, x.leads ? r1(x.cobradas / x.leads) : '', x.cat === null ? '—' : x.cat ? '✓' : '✗'])];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, hoja(aoa, [5]), 'Origenes de hoy');
@@ -1689,9 +1695,9 @@
     XLSX.utils.book_append_sheet(wb, hoja(gen, [6]), 'Resultados generales');
     const porHora = (rows) => [['Hora', ...ENC], ...frPresentes().map((f) => [f, ...filaRes(sumar(rows.filter((r) => fr(r.hora) === f)))]), ['TOTAL', ...filaRes(sumar(rows))]];
     const ghlX = sumar(DATA).leads_ghl > 0;
-    const filaFH = (lab, t) => [lab, t.leads_bitrix, t.leads_call, t.leads_c2c, ghlX ? t.leads_ghl : '', t.ventas_cobradas, r1(t.conversion), r1(t.sph), slaPend() ? 'Sin dato' : t.resp_n ? r1(t.sla) : ''];
-    const fh = [['Hora', 'Bitrix', 'Neotel Inb', 'Neotel Landing', 'GHL', 'Cobradas', 'Conv', 'Sph', 'Sla'], ...frPresentes().map((f) => filaFH(fhLab(f), sumar(DATA.filter((r) => fr(r.hora) === f)))), filaFH('Total', sumar(DATA))];
-    XLSX.utils.book_append_sheet(wb, hoja(fh, [6, 8]), 'Total por hora');
+    const filaFH = (lab, t) => [lab, t.leads_bitrix, t.leads_call, t.leads_c2c, ghlX ? t.leads_ghl : '', t.ventas_brutas, t.ventas_cobradas, r1(t.ventas_brutas / t.leads), r1(t.conversion), r1(t.sph), slaPend() ? 'Sin dato' : t.resp_n ? r1(t.sla) : ''];
+    const fh = [['Hora', 'Bitrix', 'Neotel Inb', 'Neotel Landing', 'GHL', 'Logros', 'Cobradas', 'Conv logro', 'Conv cobro', 'Sph', 'Sla'], ...frPresentes().map((f) => filaFH(fhLab(f), sumar(DATA.filter((r) => fr(r.hora) === f)))), filaFH('Total', sumar(DATA))];
+    XLSX.utils.book_append_sheet(wb, hoja(fh, [7, 8, 10]), 'Total por hora');
     C.campanas.forEach((c) => XLSX.utils.book_append_sheet(wb, hoja(porHora(deCamp(c.nombre)), [6]), c.titulo.slice(0, 31)));
     XLSX.writeFile(wb, nombreArchivo('Resultados por campana'));
   };
