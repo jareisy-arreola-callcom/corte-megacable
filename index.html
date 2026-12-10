@@ -1185,7 +1185,9 @@
     // (10/12) leads de hoy por supervisor (datos del corte); sin asesor o sin supervisor en el HC = Gustavo, igual que las ventas
     const SUP_DEF = 'Gustavo Ramirez Huerta';
     const supLead = (s) => (!s || /^(sin supervisor|nan)$/i.test(String(s).trim())) ? SUP_DEF : s;
-    const leadsSup = {}; DATA.forEach((r) => { const s = supLead(r.supervisor); leadsSup[s] = (leadsSup[s] || 0) + r.leads_bitrix + r.leads_neotel + r.leads_ghl; });
+    // leads de Bitrix sin asesor del HC = responsable Bot (consultor Bitrix no cuenta como lead): renglón propio "Bot"
+    const esBot = (r) => r.asesor === 'Sin asesor' && r.canal !== 'GHL' && r.leads_bitrix > 0;
+    const leadsSup = {}; DATA.forEach((r) => { const s = esBot(r) ? 'Bot' : supLead(r.supervisor); leadsSup[s] = (leadsSup[s] || 0) + r.leads_bitrix + r.leads_neotel + r.leads_ghl; });
     const leadsTot = sumar(DATA).leads;
     const cLeads = (n, x) => n ? `<td>${fInt(n)}</td><td title="${fInt(x.brutas)} logros ÷ ${fInt(n)} leads">${fPct(x.brutas / n)}</td><td title="${fInt(x.cobradas)} cobradas ÷ ${fInt(n)} leads">${fPct(x.cobradas / n)}</td>` : '<td class="muted">-</td><td class="muted">-</td><td class="muted">-</td>';
     const fila = (lab, x, cls = '', attr = '', n = 0) => `<tr class="${cls}" ${attr}><td class="l">${lab}</td><td>${fInt(x.brutas)}</td><td>${fInt(x.cobradas)}</td>${cLeads(n, x)}<td>${fInt(x.triple)}</td><td>${fInt(x.doble)}</td><td>${fPct(x.triple / x.cobradas)}</td><td>${fPct(x.doble / x.cobradas)}</td><td>${fInt(x.streaming)}</td><td>${fInt(x.domicilia)}</td><td>${fPct(x.domicilia / x.cobradas)}</td><td>${fInt(x.aprobadas)}</td><td>${fInt(x.pendVal)}</td><td>${fInt(x.rechVal)}</td><td>${fInt(x.rechBo)}</td><td>${fPct((x.rechVal + x.rechBo) / x.brutas)}</td></tr>`;
