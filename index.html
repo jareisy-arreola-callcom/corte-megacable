@@ -838,7 +838,7 @@
       HAY_TIPO = /(^|,)leads_c2c(,|$)/m.test(texto.split('\n')[0] || '');
       [ASIS, VENTAS, ACUM, RECH, PIPES, CONV] = await Promise.all([leerExtra('ASIS_CSV', 'asistencia.csv', AN), leerExtra('VENTAS_CSV', 'ventas.csv', VN), leerExtra('ACUM_CSV', 'acumulado.csv', ['cobradas']), leerExtra('RECH_CSV', 'rechazos.csv', ['rech_validacion', 'rech_backoffice']), leerExtra('PIPE_CSV', 'pipelines.csv', ['leads', 'ventas_brutas', 'ventas_cobradas']), leerExtra('CONV_CSV', 'conversaciones.csv', ['chats', 'espera_min'])]);
       REVISAR = await leerExtra('REVISAR_CSV', 'por_revisar.csv', ['leads']);
-      GHL = await leerExtra('GHL_CSV', 'ghl.csv', ['sin_asignar', 'leads']);   // GoHighLevel: solo conteos por hora y canal   // orígenes/pipelines de hoy que no están en el catálogo
+      GHL = await leerExtra('GHL_CSV', 'ghl.csv', ['sin_asignar', 'leads', 'brutas', 'cobradas']);   // GoHighLevel: solo conteos por hora y canal   // orígenes/pipelines de hoy que no están en el catálogo
       const antes = CORTE;
       CORTE = DATA.length ? DATA[0].corte : '';
       if (antes && CORTE && antes !== CORTE) avisoNuevo(CORTE); FECHA = DATA.length ? DATA[0].fecha : '';
@@ -1498,10 +1498,15 @@
     $('int-ghl-tit').textContent = `GHL · ${fechaLarga(FECHA)} · corte ${horaCorte(CORTE)}`;
     const G = GHL.filter((r) => r.fecha === FECHA);
     if (!G.length) { $('int-ghl').innerHTML = '<tr><td class="vacio">Sin dato</td></tr>'; return; }
+    const med = (xs) => { const s = xs.filter((x) => x !== null && x !== '' && !isNaN(x)).map(Number).sort((p, q) => p - q); if (!s.length) return null; const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
     const suma = (rs) => ({ n: rs.reduce((a, r) => a + r.leads, 0), sin: rs.reduce((a, r) => a + r.sin_asignar, 0),
-      c: GHL_COLS.map((c) => rs.filter((r) => r.canal_lead === c).reduce((a, r) => a + r.leads, 0)) });
-    const fila = (lab, x, cls = '') => `<tr class="${cls}"><td>${esc(lab)}</td><td>${fInt(x.n)}</td>` + x.c.map((v) => `<td class="${v ? '' : 'muted'}">${fInt(v)}</td>`).join('') + `<td class="${x.sin ? '' : 'muted'}">${fInt(x.sin)}</td></tr>`;
-    $('int-ghl').innerHTML = '<thead><tr><th>Hora</th><th>Leads GHL</th>' + GHL_COLS.map((c) => `<th>${c}</th>`).join('') + '<th>Sin asignar</th></tr></thead><tbody>' +
+      c: GHL_COLS.map((c) => rs.filter((r) => r.canal_lead === c).reduce((a, r) => a + r.leads, 0)),
+      br: rs.reduce((a, r) => a + (r.brutas || 0), 0), cob: rs.reduce((a, r) => a + (r.cobradas || 0), 0),
+      med: med(rs.map((r) => r.min_gestion)), r5: rs.filter((r) => r.min_gestion !== '' && r.min_gestion !== null && !isNaN(r.min_gestion) && Number(r.min_gestion) <= 5).length });
+    const hayVen = G.length && 'brutas' in G[0];
+    const fila = (lab, x, cls = '') => `<tr class="${cls}"><td>${esc(lab)}</td><td>${fInt(x.n)}</td>` + x.c.map((v) => `<td class="${v ? '' : 'muted'}">${fInt(v)}</td>`).join('') + `<td class="${x.sin ? '' : 'muted'}">${fInt(x.sin)}</td>` +
+      (hayVen ? `<td>${fInt(x.br)}</td><td>${fInt(x.cob)}</td><td>${x.n ? fPct(x.cob / x.n) : '-'}</td><td>${x.med === null ? '-' : String(Math.round(x.med * 10) / 10).replace('.', '.')}</td><td>${x.n ? fPct(x.r5 / x.n) : '-'}</td>` : '<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>') + '<td title="Los asesores de GHL también atienden Bitrix: no se pueden separar sus horas">-</td></tr>';
+    $('int-ghl').innerHTML = '<thead><tr><th>Hora</th><th>Leads GHL</th>' + GHL_COLS.map((c) => `<th>${c}</th>`).join('') + '<th>Sin asignar</th><th title="Leads GHL de hoy con venta bruta de hoy (cruce por teléfono)">Brutas</th><th title="Leads GHL de hoy con venta cobrada hoy (cruce por teléfono)">Cobradas</th><th>Conv</th><th title="Mediana de minutos de Creación Lead al primer cambio de etapa">Min. 1a gestión</th><th title="% de leads GHL con primer cambio de etapa en 5 min o menos">% ≤5 min</th><th>Sph</th></tr></thead><tbody>' +
       FR.filter((f) => G.some((r) => fr(r.hora) === f)).map((f) => fila(fhLab(f), suma(G.filter((r) => fr(r.hora) === f)))).join('') + fila('Total', suma(G), 'tot') + '</tbody>';
   }
   function dibujarOrigenes() {
