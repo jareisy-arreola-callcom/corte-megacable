@@ -1505,8 +1505,8 @@
       med: med(rs.map((r) => r.min_gestion)), r5: rs.filter((r) => r.min_gestion !== '' && r.min_gestion !== null && !isNaN(r.min_gestion) && Number(r.min_gestion) <= 5).length });
     const hayVen = G.length && 'brutas' in G[0];
     const fila = (lab, x, cls = '') => `<tr class="${cls}"><td>${esc(lab)}</td><td>${fInt(x.n)}</td>` + x.c.map((v) => `<td class="${v ? '' : 'muted'}">${fInt(v)}</td>`).join('') + `<td class="${x.sin ? '' : 'muted'}">${fInt(x.sin)}</td>` +
-      (hayVen ? `<td>${fInt(x.br)}</td><td>${fInt(x.cob)}</td><td>${x.n ? fPct(x.cob / x.n) : '-'}</td><td>${x.med === null ? '-' : String(Math.round(x.med * 10) / 10).replace('.', '.')}</td><td>${x.n ? fPct(x.r5 / x.n) : '-'}</td>` : '<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>') + '<td title="Los asesores de GHL también atienden Bitrix: no se pueden separar sus horas">-</td></tr>';
-    $('int-ghl').innerHTML = '<thead><tr><th>Hora</th><th>Leads GHL</th>' + GHL_COLS.map((c) => `<th>${c}</th>`).join('') + '<th>Sin asignar</th><th title="Leads GHL de hoy con venta bruta de hoy (cruce por teléfono)">Brutas</th><th title="Leads GHL de hoy con venta cobrada hoy (cruce por teléfono)">Cobradas</th><th>Conv</th><th title="Mediana de minutos de Creación Lead al primer cambio de etapa">Min. 1a gestión</th><th title="% de leads GHL con primer cambio de etapa en 5 min o menos">% ≤5 min</th><th>Sph</th></tr></thead><tbody>' +
+      (hayVen ? `<td>${fInt(x.cob)}</td>` : '<td>-</td>') + '</tr>';
+    $('int-ghl').innerHTML = '<thead><tr><th>Hora</th><th>Leads GHL</th>' + GHL_COLS.map((c) => `<th>${c}</th>`).join('') + '<th>Sin asignar</th><th title="Leads GHL de hoy con venta cobrada hoy (cruce por teléfono)">Cobradas</th></tr></thead><tbody>' +
       FR.filter((f) => G.some((r) => fr(r.hora) === f)).map((f) => fila(fhLab(f), suma(G.filter((r) => fr(r.hora) === f)))).join('') + fila('Total', suma(G), 'tot') + '</tbody>';
   }
   function dibujarOrigenes() {
