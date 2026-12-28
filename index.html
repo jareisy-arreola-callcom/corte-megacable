@@ -483,6 +483,13 @@
       <h3 id="ven-acum-tit">Acumulado del mes · ventas cobradas por fecha de cobro</h3>
       <div class="scroll" id="ven-acum"></div>
     </div>
+    <div class="card">
+      <h3 id="cob-sup-tit">Cobradas por supervisor</h3>
+      <div class="bar"><label class="bar-label" for="cob-sup-dia">Día de cobro</label><select id="cob-sup-dia"></select></div>
+      <div class="scroll" id="cob-sup"></div>
+      <h3 id="cob-mes-tit">Cobradas por fecha de cobro del mes</h3>
+      <div class="scroll" id="cob-mes"></div>
+    </div>
     <div class="tiles" id="tiles-ven"></div>
     <div class="two">
       <div class="card">
@@ -836,7 +843,7 @@
       }
       DATA = parseCSV(texto);
       HAY_TIPO = /(^|,)leads_c2c(,|$)/m.test(texto.split('\n')[0] || '');
-      [ASIS, VENTAS, ACUM, RECH, PIPES, CONV] = await Promise.all([leerExtra('ASIS_CSV', 'asistencia.csv', AN), leerExtra('VENTAS_CSV', 'ventas.csv', VN), leerExtra('ACUM_CSV', 'acumulado.csv', ['cobradas']), leerExtra('RECH_CSV', 'rechazos.csv', ['rech_validacion', 'rech_backoffice']), leerExtra('PIPE_CSV', 'pipelines.csv', ['leads', 'ventas_brutas', 'ventas_cobradas']), leerExtra('CONV_CSV', 'conversaciones.csv', ['chats', 'espera_min'])]);
+      [ASIS, VENTAS, ACUM, RECH, PIPES, CONV] = await Promise.all([leerExtra('ASIS_CSV', 'asistencia.csv', AN), leerExtra('VENTAS_CSV', 'ventas.csv', VN), leerExtra('ACUM_CSV', 'acumulado.csv', ['cobradas', 'domicilia']), leerExtra('RECH_CSV', 'rechazos.csv', ['rech_validacion', 'rech_backoffice']), leerExtra('PIPE_CSV', 'pipelines.csv', ['leads', 'ventas_brutas', 'ventas_cobradas']), leerExtra('CONV_CSV', 'conversaciones.csv', ['chats', 'espera_min'])]);
       REVISAR = await leerExtra('REVISAR_CSV', 'por_revisar.csv', ['leads']);
       GHL = await leerExtra('GHL_CSV', 'ghl.csv', ['sin_asignar', 'leads', 'brutas', 'cobradas']);   // GoHighLevel: solo conteos por hora y canal   // orígenes/pipelines de hoy que no están en el catálogo
       const antes = CORTE;
@@ -1195,6 +1202,7 @@
       [...new Set([...base.map((r) => r.supervisor), ...Object.keys(leadsSup).filter((s) => leadsSup[s] > 0)])].map((s) => ({ s, x: sumVen(base.filter((r) => r.supervisor === s)) })).sort((a, b) => b.x.brutas - a.x.brutas || (leadsSup[b.s] || 0) - (leadsSup[a.s] || 0))
         .map(({ s, x }) => fila(esc(s), x, '', `data-vsup="${esc(s)}" style="cursor:pointer${s === state.venSup ? ';font-weight:600' : ''}"`, leadsSup[s] || 0)).join('') + fila('Total', sumVen(base.filter((r) => r.canal !== 'Afiliado')), 'tot', 'title="Sin ventas de Afiliados, igual que Resultado general"', leadsTot) + '</tbody>';
     dibujarAcum();
+    dibujarCobradas();
   }
 
   // ---------- Acumulado del mes: cobradas por fecha de cobro y supervisor ----------
@@ -1217,6 +1225,51 @@
     el.innerHTML = '<table><thead><tr><th class="l">Fecha de cobro</th>' + sups.map((s) => `<th title="${esc(s)}">${esc(s.split(' ').slice(0, 2).join(' '))}</th>`).join('') + '<th>Total</th></tr></thead><tbody>' +
       fechas.map((f) => `<tr><td class="l">${fechaLarga(f)}</td>` + sups.map((s) => celda(f, s)).join('') + `<td><b>${fInt(tot((r) => r.fecha_cobro === f))}</b></td></tr>`).join('') +
       '<tr class="tot"><td class="l">Total</td>' + sups.map((s) => `<td>${fInt(tot((r) => r.supervisor === s))}</td>`).join('') + `<td>${fInt(tot(() => true))}</td></tr></tbody></table>`;
+  }
+
+  // ---------- (28/12) Cobradas por supervisor: mismas reglas que su SMART HTML V2 ----------
+  // sup_corto lo calcula el robot (HC + supervisores_cobradas.csv + genesis.csv); lo que no cruza = OTROS (REVISAR)
+  const COB_ORDEN = ['CELESTE RICO', 'CARLOS ORTIZ', 'CESAR MARTINEZ', 'CRISTOBAL GARCIA', 'EBER LUNA', 'ANTONIO BECERRA', 'GENESIS', 'GUSTAVO RAMIREZ', 'ISRAEL RAMIREZ'];
+  const COB_DS = ['dom.', 'lun.', 'mar.', 'mié.', 'jue.', 'vie.', 'sáb.'];
+  const cobDia = (f) => { const [y, m, d] = f.split('-').map(Number); return COB_DS[new Date(y, m - 1, d).getDay()] + ' ' + fechaLarga(f); };
+  function cobEscala(v, meta, dec) {
+    const f = 10 ** (dec + 2); v = Math.round(v * f + 1e-9) / f; const z = Math.max(0, Math.min(1, v / meta + 1e-9));
+    const P = [[0, [248, 105, 107]], [.5, [250, 150, 110]], [.8, [255, 200, 110]], [.999, [255, 226, 110]], [1, [99, 190, 123]]];
+    let k = 1; while (k < P.length - 1 && z > P[k][0]) k++;
+    const [a, A] = P[k - 1], [b, B] = P[k], u = b > a ? Math.max(0, Math.min(1, (z - a) / (b - a))) : 1;
+    return `rgb(${A.map((x, i) => Math.round(x + (B[i] - x) * u)).join(',')})`;
+  }
+  function dibujarCobradas() {
+    const el = $('cob-sup'), el2 = $('cob-mes');
+    const filas = ACUM.filter((r) => r.sup_corto);
+    if (!filas.length) { el.innerHTML = el2.innerHTML = '<div class="vacio">Sin datos todavía (se llena en el siguiente corte).</div>'; return; }
+    const fechas = [...new Set(filas.map((r) => r.fecha_cobro))].sort();
+    const sel = $('cob-sup-dia');
+    if (!sel.options.length || ![...sel.options].some((o) => o.value === sel.value)) {
+      sel.innerHTML = fechas.slice().reverse().map((f) => `<option value="${f}">${cobDia(f)}</option>`).join('');
+      sel.onchange = dibujarCobradas;
+    }
+    const dia = sel.value || fechas[fechas.length - 1];
+    const cols = [...COB_ORDEN, ...new Set(filas.map((r) => r.sup_corto).filter((k) => !COB_ORDEN.includes(k) && k !== 'OTROS (REVISAR)')), 'OTROS (REVISAR)'];
+    // Tabla 1: del día elegido
+    const hoy = filas.filter((r) => r.fecha_cobro === dia);
+    const g = cols.map((k) => { const L = hoy.filter((r) => r.sup_corto === k); const c = L.length, t = L.filter((r) => /triple/i.test(r.paquete)).length,
+      d = L.filter((r) => /doble/i.test(r.paquete)).length, dm = L.reduce((a, r) => a + (r.domicilia || 0), 0); return { k, c, t, d, dm, pt: c ? t / c : 0, pd: c ? d / c : 0, pdm: c ? dm / c : 0 }; })
+      .filter((f) => f.k !== 'OTROS (REVISAR)' || f.c).sort((a, b) => b.pdm - a.pdm || b.c - a.c);
+    const T = g.reduce((s, f) => (s.c += f.c, s.t += f.t, s.d += f.d, s.dm += f.dm, s), { c: 0, t: 0, d: 0, dm: 0 });
+    const mx = Math.max(1, ...g.map((f) => f.c)), pc = (v, dec) => (v * 100).toFixed(dec) + '%';
+    const sem = (v, meta, dec) => `<td style="background:${cobEscala(v, meta, dec)};color:#1d2b36">${pc(v, dec)}</td>`;
+    $('cob-sup-tit').textContent = `Cobradas por supervisor · ${fechaLarga(dia)} (corte ${horaCorte(ACUM[0].corte)})`;
+    el.innerHTML = '<table><thead><tr><th class="l">Supervisor</th><th>Cobradas</th><th>Triples</th><th>%</th><th>Dobles</th><th>%</th><th>Domiciliadas</th><th>%</th></tr></thead><tbody>' +
+      g.map((f) => `<tr><td class="l">${esc(f.k === 'OTROS (REVISAR)' ? 'SIN SUPERVISOR' : f.k)}</td><td style="background:linear-gradient(90deg,rgba(143,179,255,.45) ${f.c / mx * 100}%,transparent 0)">${fInt(f.c)}</td><td>${fInt(f.t)}</td>${sem(f.pt, .40, 0)}<td>${fInt(f.d)}</td><td>${pc(f.pd, 0)}</td><td>${fInt(f.dm)}</td>${sem(f.pdm, .30, 1)}</tr>`).join('') +
+      `<tr class="tot"><td class="l">Total</td><td>${fInt(T.c)}</td><td>${fInt(T.t)}</td><td>${T.c ? pc(T.t / T.c, 0) : '0%'}</td><td>${fInt(T.d)}</td><td>${T.c ? pc(T.d / T.c, 0) : '0%'}</td><td>${fInt(T.dm)}</td><td>${T.c ? pc(T.dm / T.c, 1) : '0.0%'}</td></tr></tbody></table>`;
+    // Tabla 2: mes por fecha de cobro
+    const n = (f, k) => filas.filter((r) => (!f || r.fecha_cobro === f) && (!k || r.sup_corto === k)).length;
+    const c2 = cols;
+    const celda = (v) => `<td class="${v ? '' : 'muted'}">${v ? fInt(v) : ''}</td>`;
+    el2.innerHTML = '<table><thead><tr><th class="l">Fecha cobro</th>' + c2.map((k) => `<th>${esc(k)}</th>`).join('') + '<th>Total general</th></tr></thead><tbody>' +
+      fechas.map((f) => `<tr><td class="l">${cobDia(f)}</td>` + c2.map((k) => celda(n(f, k))).join('') + `<td><b>${fInt(n(f))}</b></td></tr>`).join('') +
+      '<tr class="tot"><td class="l">Total</td>' + c2.map((k) => `<td>${n(null, k) ? fInt(n(null, k)) : ''}</td>`).join('') + `<td>${fInt(filas.length)}</td></tr></tbody></table>`;
   }
 
   // ---------- Rechazos del mes (rechazos.csv: todas las columnas del portal) ----------
