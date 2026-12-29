@@ -1242,8 +1242,8 @@
     const [a, A] = P[k - 1], [b, B] = P[k], u = b > a ? Math.max(0, Math.min(1, (z - a) / (b - a))) : 1;
     return `rgb(${A.map((x, i) => Math.round(x + (B[i] - x) * u)).join(',')})`;
   }
-  // (29/12) Botón "Actualizar ventas": llena el Google Form (solo dice 'actualizar'); la PC del corte lo revisa cada minuto,
-  // baja ventas y publica. La página revisa sola cada 25 s si ya llegó la versión nueva y se recarga.
+  // (29/12) Botón "Actualizar ventas": llena el Google Form (solo dice 'actualizar'); la PC del corte lo revisa cada 10 s,
+  // baja ventas y publica (~1 min). Además la PC baja ventas sola cada 3 min y la página abierta se recarga sola.
   (function () {
     const btn = $('act-ven'), msg = $('act-ven-msg'), C = window.CONFIG || {}, form = C.formActualizar;
     if (!btn) return;
@@ -1255,20 +1255,23 @@
     const corteAcum = () => (ACUM.length ? ACUM[0].corte : '');
     function pinta() {
       const p = pedido(), c = corteAcum();
-      if (p && c > p.corte) { localStorage.removeItem('actVen'); ok = `✓ Ventas actualizadas a las ${horaCorte(c)}`; }
-      if (p && Date.now() - p.t < LIMITE) { btn.disabled = true; msg.textContent = `Actualizando ventas… (pedido a las ${hm(p.t)})`; return; }
+      if (p && c > p.corte) { localStorage.removeItem('actVen'); ok = `✓ Actualizado a las ${horaCorte(c)}`; }
+      if (p && Date.now() - p.t < LIMITE) { btn.disabled = true; msg.style.color = ''; msg.style.fontWeight = ''; msg.textContent = `Actualizando ventas… (pedido a las ${hm(p.t)})`; return; }
       btn.disabled = false;
       if (p) { localStorage.removeItem('actVen'); msg.textContent = 'No se pudo actualizar, avisa a Yareisy.'; return; }
       msg.textContent = ok || (c ? `Ventas al corte de las ${horaCorte(c)}` : '');
+      msg.style.color = ok ? '#1a9b4b' : ''; msg.style.fontWeight = ok ? '700' : '';
     }
-    async function revisar() {
+    let vueltas = 0;
+    async function revisar() {          // cada 20 s si hay pedido; si no, cada minuto (ventas automáticas cada 3 min)
       const p = pedido();
-      if (!p || Date.now() - p.t >= LIMITE) return pinta();
+      if (p && Date.now() - p.t >= LIMITE) return pinta();
+      if (!p && (++vueltas % 3) || document.hidden && !p) return;
       try {
         await abrirAcceso();                  // cada publicación cambia la llave de los datos
         const t = await bajar('acumulado.csv');
         const l = t.split('\n')[1] || '', c = l.slice(l.lastIndexOf(',') + 1).trim();
-        if (c > p.corte) { await cargar(); }
+        if (c > (p ? p.corte : corteAcum())) { await cargar(); }
       } catch (e) {}
       pinta();
     }
