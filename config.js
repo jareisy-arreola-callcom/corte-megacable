@@ -4,7 +4,7 @@
 // ============================================================
 window.CONFIG = {
   // (29/12) Botón "Actualizar ventas" (pestaña Ventas): manda un aviso SIN datos; la PC del corte lo revisa cada 2 min
-  temaActualizar: "corte-smart-0c993614ba643b3f",
+  temaActualizar: "",   // (29/12) apagado: ntfy.sh bloquea avisos desde páginas; se cambia a Google Form
 
   // Títulos que se ven en la página
   titulo: "Megacable",
