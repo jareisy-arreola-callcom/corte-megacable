@@ -1294,8 +1294,14 @@
     if (!filas.length) { el.innerHTML = el2.innerHTML = '<div class="vacio">Sin datos todavía (se llena en el siguiente corte).</div>'; return; }
     const fechas = [...new Set(filas.map((r) => r.fecha_cobro))].sort();
     const sel = $('cob-sup-dia');
-    if (!sel.options.length || ![...sel.options].some((o) => o.value === sel.value)) {
+    const ult = fechas[fechas.length - 1];
+    // (30/12) se rehace la lista si cambian los días (p. ej. llega el primer cobro de hoy); si se estaba viendo el
+    // último día, se pasa al nuevo último día
+    if (sel.dataset.dias !== fechas.join()) {
+      const veia = sel.value, eraUltimo = !veia || veia === sel.dataset.ult;
       sel.innerHTML = fechas.slice().reverse().map((f) => `<option value="${f}">${cobDia(f)}</option>`).join('');
+      sel.value = eraUltimo || !fechas.includes(veia) ? ult : veia;
+      sel.dataset.dias = fechas.join(); sel.dataset.ult = ult;
       sel.onchange = dibujarCobradas;
     }
     const dia = sel.value || fechas[fechas.length - 1];
