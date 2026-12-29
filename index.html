@@ -1265,6 +1265,7 @@
       const p = pedido();
       if (!p || Date.now() - p.t >= LIMITE) return pinta();
       try {
+        await abrirAcceso();                  // cada publicación cambia la llave de los datos
         const t = await bajar('acumulado.csv');
         const l = t.split('\n')[1] || '', c = l.slice(l.lastIndexOf(',') + 1).trim();
         if (c > p.corte) { await cargar(); }
@@ -1280,7 +1281,7 @@
       pinta();
     };
     window.pintaActVen = pinta;
-    setInterval(revisar, 25000);
+    setInterval(revisar, 20000);
     pinta();
   })();
   function dibujarCobradas() {
