@@ -1210,7 +1210,8 @@
   const fechaLarga = (f) => { const [y, m, d] = String(f || '').split('-'); return d ? `${d}/${m}/${y}` : ''; };
   function horaCorte(c) {
     const h = Number(String(c || '').slice(11, 13)); if (isNaN(h)) return '';
-    return `${h % 12 || 12}:00 ${h < 12 ? 'am' : 'pm'}`;
+    const mi = String(c || '').slice(14, 16) || '00';   // (29/12) "Actualizar ventas ahora" corta a cualquier minuto
+    return `${h % 12 || 12}:${/^\d\d$/.test(mi) ? mi : '00'} ${h < 12 ? 'am' : 'pm'}`;
   }
   function dibujarAcum() {
     const el = $('ven-acum');
