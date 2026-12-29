@@ -1253,7 +1253,7 @@
       else { btn.disabled = false; msg.textContent = ''; } };
     btn.onclick = async () => {
       btn.disabled = true; msg.textContent = 'Enviando…';
-      try { await fetch('https://ntfy.sh/' + encodeURIComponent(tema), { method: 'POST', body: 'actualizar' });
+      try { await fetch('https://ntfy.sh/' + encodeURIComponent(tema), { method: 'POST', body: 'actualizar', mode: 'no-cors' });
         localStorage.setItem('actVenPedido', String(Date.now())); pinta(); }
       catch (e) { btn.disabled = false; msg.textContent = 'No se pudo enviar: revisa tu internet e intenta de nuevo.'; }
     };
