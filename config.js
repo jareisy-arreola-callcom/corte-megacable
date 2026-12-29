@@ -3,6 +3,9 @@
 //  Cambia solo el texto que está entre comillas.
 // ============================================================
 window.CONFIG = {
+  // (29/12) Botón "Actualizar ventas" (pestaña Ventas): manda un aviso SIN datos; la PC del corte lo revisa cada 2 min
+  temaActualizar: "corte-smart-0c993614ba643b3f",
+
   // Títulos que se ven en la página
   titulo: "Megacable",
   empresa: "Callcom · Corte por intervalo",
