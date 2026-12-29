@@ -3,8 +3,9 @@
 //  Cambia solo el texto que está entre comillas.
 // ============================================================
 window.CONFIG = {
-  // (29/12) Botón "Actualizar ventas" (pestaña Ventas): manda un aviso SIN datos; la PC del corte lo revisa cada 2 min
-  temaActualizar: "",   // (29/12) apagado: ntfy.sh bloquea avisos desde páginas; se cambia a Google Form
+  // (29/12) Botón "Actualizar ventas" (pestaña Ventas): llena el Google Form (solo dice "actualizar"); la PC del corte lo revisa cada 2 min
+  formActualizar: "https://docs.google.com/forms/d/e/1FAIpQLSdoSAlyK1SW4GIyTpMrnOOfazVMA59RVMTEa2yxUbQxDfz_hw/formResponse",
+  formCampo: "entry.465941679",
 
   // Títulos que se ven en la página
   titulo: "Megacable",
